@@ -33,6 +33,7 @@ const openField = () => {
   const loaded = update(
     templateEditorModel(),
     Message.GotTemplateDetail({
+      templateId: "t1",
       template: { id: "t1", name: "Template", isDefault: false, fields: [existing] },
     }),
   ).model;
@@ -43,6 +44,7 @@ const openNewField = () => {
   const loaded = update(
     templateEditorModel(),
     Message.GotTemplateDetail({
+      templateId: "t1",
       template: { id: "t1", name: "Template", isDefault: false, fields: [] },
     }),
   ).model;
@@ -90,7 +92,10 @@ describe("template detail regressions", () => {
   });
 
   it("retains the missing-template error while navigating back to templates", () => {
-    const result = update(templateEditorModel(), Message.GotTemplateDetail({ template: null }));
+    const result = update(
+      templateEditorModel(),
+      Message.GotTemplateDetail({ templateId: "t1", template: null }),
+    );
 
     expect(result.model).toMatchObject({ editor: null, lastError: "Template not found." });
     expect(result.commands).toEqual([
@@ -115,6 +120,7 @@ describe("template detail regressions", () => {
 
       expect(messages[0]).toMatchObject({
         _tag: "GotTemplateDetail",
+        templateId: "t1",
         template: { id: "t1", fields: [] },
       });
       expect(unsubscribe).toHaveBeenCalledTimes(1);
@@ -266,6 +272,7 @@ describe("cancel existing field", () => {
       const loaded = update(
         templateEditorModel(),
         Message.GotTemplateDetail({
+          templateId: "t1",
           template: { id: "t1", name: "Template", isDefault: false, fields: [existing] },
         }),
       ).model;
@@ -464,6 +471,7 @@ describe("text default newline conversion", () => {
     const loaded = update(
       templateEditorModel(),
       Message.GotTemplateDetail({
+        templateId: "t1",
         template: { id: "t1", name: "Template", isDefault: false, fields: [] },
       }),
     ).model;

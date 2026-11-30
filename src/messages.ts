@@ -109,7 +109,9 @@ export const Message = UiSchema.TaggedEnum({
   SucceededAddSampleTemplates: {},
 
   // ── Template editor ─────────────────────────────────────────────────────
+  /** `templateId` names the template the read was started for; `template` is null when it is gone. */
   GotTemplateDetail: {
+    templateId: Schema.String,
     template: Schema.Union([
       Schema.Null,
       Schema.Struct({
@@ -205,7 +207,8 @@ export const Message = UiSchema.TaggedEnum({
 
   // ── History tab + Session detail + CSV ──────────────────────────────────────
   GotHistory: { history: Schema.Array(HistorySessionSummary) },
-  GotHistoryDetail: { detail: Schema.NullOr(HistorySessionDetail) },
+  /** `sessionId` names the session the read was started for; `detail` is null when it is gone. */
+  GotHistoryDetail: { sessionId: Schema.String, detail: Schema.NullOr(HistorySessionDetail) },
   RequestedHistoryDelete: { id: Schema.String, displayName: Schema.String },
   OpenedHistoryActions: { id: Schema.String },
   ClosedHistoryActions: {},

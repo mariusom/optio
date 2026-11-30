@@ -174,7 +174,7 @@ describe("history detail regressions", () => {
         state = update(
           state,
           source === "subscription"
-            ? Message.GotHistoryDetail({ detail: null })
+            ? Message.GotHistoryDetail({ sessionId: "s1", detail: null })
             : Message.SucceededDeleteHistorySession(),
         ).model;
         expect(state).toMatchObject({
@@ -190,7 +190,10 @@ describe("history detail regressions", () => {
         ).model;
         state = update(
           state,
-          Message.GotHistoryDetail({ detail: { ...detail, id: "s2", sessionName: "Next" } }),
+          Message.GotHistoryDetail({
+            sessionId: "s2",
+            detail: { ...detail, id: "s2", sessionName: "Next" },
+          }),
         ).model;
         expect(state).toMatchObject({
           selectedHistorySession: { id: "s2" },
@@ -215,7 +218,7 @@ describe("history detail regressions", () => {
     (previous) => {
       const result = update(
         { ...model(), selectedHistorySession: previous },
-        Message.GotHistoryDetail({ detail: null }),
+        Message.GotHistoryDetail({ sessionId: "s1", detail: null }),
       );
       expect(result.model.selectedHistorySession).toBeNull();
       expect(result.commands).toEqual([
@@ -344,6 +347,7 @@ describe("history detail regressions", () => {
       const messages = yield* firstDetail;
       expect(messages[0]).toMatchObject({
         _tag: "GotHistoryDetail",
+        sessionId: "s1",
         detail: expectedDetail,
       });
     }),
@@ -359,6 +363,7 @@ describe("history detail regressions", () => {
       const messages = yield* firstDetail;
       expect(messages[0]).toMatchObject({
         _tag: "GotHistoryDetail",
+        sessionId: "s1",
         detail: {
           taskCount: 2,
           tasks: [

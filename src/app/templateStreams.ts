@@ -28,6 +28,7 @@ export const templateDetailStream = (templateId: string): Stream.Stream<Message>
     store.subscribe(queries.templateRows(templateId), ({ template, fields }) =>
       emit(
         Message.GotTemplateDetail({
+          templateId,
           template:
             template === null
               ? null

@@ -43,21 +43,19 @@ type EditorLoadHandlers = Pick<
   | "ClickedEditField"
 >;
 export const editorLoadHandlers = (model: Model): EditorLoadHandlers => ({
-  GotTemplateDetail: ({ template }) => {
+  GotTemplateDetail: ({ templateId, template }) => {
+    // A read started for an earlier template can arrive after the route moved on,
+    // including a late "not found" for a template the user already left.
+    if (model.route._tag !== "TemplateEditor" || model.route.templateId !== templateId)
+      return { model };
     if (template === null) {
       return {
         model: { ...model, editor: null, lastError: "Template not found." },
         commands: [NavigateInternal.make({ url: hrefFor(TemplatesTab()) })],
       };
     }
-    // A read started for an earlier template can arrive after the route moved on.
     // A new-template draft is never replaced by a stored template.
-    if (
-      model.showCreate ||
-      model.route._tag !== "TemplateEditor" ||
-      model.route.templateId !== template.id
-    )
-      return { model };
+    if (model.showCreate) return { model };
     if (model.editor !== null && model.editor.id === template.id) {
       const sorted = Array.sort(template.fields, bySortOrder);
       const dense = renumberFields(sorted as ReadonlyArray<FieldDef>);
