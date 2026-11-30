@@ -1,0 +1,4 @@
+# Lint, format, type check and unit tests before every commit. Browser and
+# end-to-end tests run in CI. scripts/commit-policy.mjs stops agents skipping this.
+pnpm check
+pnpm test:unit

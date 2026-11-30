@@ -32,7 +32,7 @@ type StyleConfig = Readonly<{ className?: string; variant?: BadgeVariant }>;
 
 /** Styled badge built as a themed `<span>` (mirrors the shadcn v4 `badge.tsx`
  *  default element). For a link badge, render an `<a>` child and apply
- *  `badgeClass` via `cn` — foldcn has no Radix `Slot`. */
+ *  `badgeClass` via `cn` — there is no Radix `Slot`. */
 export const badge = <M>(config: StyleConfig, children: ReadonlyArray<Child>, h: H<M>): Ui =>
   h.span
     .class(cn(badgeClass, badgeVariants[config.variant ?? "default"], config.className))

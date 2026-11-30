@@ -5,7 +5,7 @@ import { cn } from "@/lib/utils";
 
 export const spinnerClass = "size-4 animate-spin";
 
-/** Foldcn spinner using the selected icon library. The parent owns the live status. */
+/** Spinner using the selected icon library. The parent owns the live status. */
 export const spinner = <M>(config: Readonly<{ className?: string }>, h: H<M>): Ui =>
   h.span
     .attr("data-slot", "spinner")

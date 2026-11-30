@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { chromium } from "playwright";
 
 const base = process.env.OPTIO_URL ?? "http://localhost:60002/optio/";
-const preset = "**/componentStyles.generated-*.js";
+const preset = "**/stylePresets-*.js";
 const browser = await chromium.launch();
 try {
   // Disable the service worker here to distinguish UI demand from offline precaching.
@@ -11,7 +11,7 @@ try {
   const page = await context.newPage();
   let requests = 0;
   page.on("request", (request) => {
-    if (request.url().includes("componentStyles.generated-")) requests++;
+    if (request.url().includes("stylePresets-")) requests++;
   });
   await page.route(preset, (route) => route.abort());
   await page.goto(base);
@@ -25,22 +25,22 @@ try {
     await styles.getByRole("radio", { name: "Nova", exact: true }).getAttribute("aria-checked"),
     "true",
   );
-  assert.equal(await page.evaluate(() => document.documentElement.dataset.foldcnStyle), "nova");
+  assert.equal(await page.evaluate(() => document.documentElement.dataset.stylePreset), "nova");
   console.log("PASS: default startup skips presets; failed selection retains the applied style");
   await page.unroute(preset);
   // Browsers cache failed module imports for the document's lifetime.
   await page.reload();
   await styles.getByRole("radio", { name: "Vega", exact: true }).click();
-  await page.waitForFunction(() => localStorage.getItem("optio-foldcn-style") === "vega");
+  await page.waitForFunction(() => localStorage.getItem("optio-style") === "vega");
   await page.reload();
   await styles.getByRole("radio", { name: "Vega", exact: true }).waitFor();
-  assert.equal(await page.evaluate(() => document.documentElement.dataset.foldcnStyle), "vega");
+  assert.equal(await page.evaluate(() => document.documentElement.dataset.stylePreset), "vega");
   console.log("PASS: retry applies the preset and a reload restores it");
   await page.route(preset, (route) => route.abort());
   await page.reload();
   await styles.getByRole("radio", { name: "Nova", exact: true }).waitFor();
-  assert.equal(await page.evaluate(() => document.documentElement.dataset.foldcnStyle), "nova");
-  assert.equal(await page.evaluate(() => localStorage.getItem("optio-foldcn-style")), "vega");
+  assert.equal(await page.evaluate(() => document.documentElement.dataset.stylePreset), "nova");
+  assert.equal(await page.evaluate(() => localStorage.getItem("optio-style")), "vega");
   console.log("PASS: unavailable saved preset falls back without deleting the preference");
   await context.close();
 
@@ -48,8 +48,7 @@ try {
   await storageFailure.addInitScript(() => {
     const { setItem } = Object.getOwnPropertyDescriptors(Storage.prototype);
     Storage.prototype.setItem = function (key, value) {
-      if (key === "optio-foldcn-style")
-        throw new DOMException("Storage full", "QuotaExceededError");
+      if (key === "optio-style") throw new DOMException("Storage full", "QuotaExceededError");
       return setItem.value.call(this, key, value);
     };
   });
@@ -58,7 +57,7 @@ try {
   await storagePage.getByRole("radio", { name: "Vega", exact: true }).click();
   await storagePage.getByText("The component style was applied but couldn’t be saved.").waitFor();
   assert.equal(
-    await storagePage.evaluate(() => document.documentElement.dataset.foldcnStyle),
+    await storagePage.evaluate(() => document.documentElement.dataset.stylePreset),
     "vega",
   );
   assert.equal(await storagePage.getByText("Reload the app", { exact: false }).count(), 0);
@@ -78,11 +77,11 @@ try {
     .getByRole("radiogroup", { name: "Component style" })
     .getByRole("radio", { name: "Lyra", exact: true })
     .click();
-  await offlinePage.waitForFunction(() => localStorage.getItem("optio-foldcn-style") === "lyra");
+  await offlinePage.waitForFunction(() => localStorage.getItem("optio-style") === "lyra");
   await offlinePage.reload();
   await offlinePage.getByRole("radio", { name: "Lyra", exact: true }).waitFor();
   assert.equal(
-    await offlinePage.evaluate(() => document.documentElement.dataset.foldcnStyle),
+    await offlinePage.evaluate(() => document.documentElement.dataset.stylePreset),
     "lyra",
   );
   console.log("PASS: a previously unselected preset is available offline and survives reload");

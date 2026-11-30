@@ -42,7 +42,7 @@ const controls: Record<string, (description: string | undefined, h: H<string>) =
     fieldset({ ...config, description, legend: "Answers", children: [] }, h),
 };
 
-describe("Foldcn description contracts", () => {
+describe("registry description contracts", () => {
   for (const [name, control] of Object.entries(controls)) {
     it.effect(`${name} connects only rendered descriptions`, () =>
       Effect.gen(function* () {

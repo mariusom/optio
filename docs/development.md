@@ -15,8 +15,7 @@ bundled-dev mode to avoid source-module request waterfalls. Source edits current
 full-reload without preserving the in-memory Model, so unsaved input can
 be lost. Use `pnpm dev --mode test` for the slower unbundled pipeline when testing
 plugin behavior. This uses the same pipeline as the
-tests; it does not substitute mock study data. See the measured alternatives and
-upstream discussions in [bundling research](dev-bundling-research.md).
+tests; it does not substitute mock study data.
 The dev server also shows the Effect UI DevTools overlay (`DevTools.layer` from
 `@effect/ui-devtools`, a dev dependency provided only under `import.meta.env.DEV`,
 so production builds omit it). `Ticked` is excluded from its history. Its WebMCP
@@ -48,6 +47,18 @@ pnpm test:e2e
 pnpm audit --audit-level high
 ```
 
+`pnpm install` runs `vp config`, which points Git at the Vite+ hook dispatcher
+in `.vite-hooks`. Its [pre-commit](../.vite-hooks/pre-commit) hook runs
+`pnpm check` and `pnpm test:unit`; browser, build and end-to-end checks stay in
+CI. `pnpm exec vp hooks status` shows whether the hooks are active.
+[scripts/commit-policy.mjs](../scripts/commit-policy.mjs) refuses agent shell
+commands that skip the hook (`--no-verify`, `git commit -n`, `VP_GIT_HOOKS=0`,
+`HUSKY=0`, `core.hooksPath`, `vp hooks disable`). It reads only the `git` and
+`vp` commands in a shell command, so text that merely mentions a flag passes.
+Amp loads it through `.amp/plugins/commit-guard.js` and Claude Code through
+`.claude/settings.json`. It stops agents, not people: git honours every bypass
+from a terminal, and CI runs the same checks on every pull request.
+
 Tests only launch headless Chromium, so Playwright's headless shell is enough.
 On a fresh Linux host, add `--with-deps` to install system dependencies too.
 Other commands are in `package.json`.
@@ -58,8 +69,16 @@ Other commands are in `package.json`.
 and the TSRS type check, all through the Effect wrapper (see
 [Effect diagnostics](#effect-diagnostics)). For lint only, use
 `pnpm exec effect-tsgo vp lint`. Effect UI ships
-no lint plugin, so the FoldKit plugin's rules (pure update, keyed rows) are now
-review conventions. Hand-maintained production code
+no lint plugin, so [scripts/lint/optio-plugin.mjs](../scripts/lint/optio-plugin.mjs)
+adds Optio's own view and update rules: `optio/keyed-mapped-rows` (a mapped
+`li`, `div`, `tr`, `article` or `section` whose item has an `id` needs
+`.key(...)`), `optio/no-index-view-keys` (no key from a map callback's index)
+and `optio/pure-update` (no browser globals such as `document` or
+`localStorage` in `app/update.ts`, `app/*Update.ts`, `app/model.ts` or
+`machine/`; clocks and randomness are already Effect rules). Its
+`RuleTester` cases are in `optio-plugin.test.mjs`. When a review correction
+keeps coming back, add a rule there rather than another line of prose.
+Hand-maintained production code
 is limited to 500 lines per file, 150 lines per function (both exclude blanks
 and comments), 25 statements per function, complexity 15, nesting depth 4,
 three parameters and three nested callbacks (four in feature command files,
@@ -80,9 +99,8 @@ registry-component exclusions are used.
 [.fallowrc.json](../.fallowrc.json) and fails on unused files, exports and
 dependencies, and duplicate export names. The config lists the real entry points
 (the app entry, tests and scripts). It exempts exports of
-the Foldcn registry copies in `src/components/ui`, and ignores the generated style table
-and the retained registry item without a consumer (label;
-see [interface conventions](interface.md)). `src/store/modules.ts` and
+the registry components in `src/components/ui`, and ignores the style preset table
+and the registry `label` item, kept without a consumer for future forms. `src/store/modules.ts` and
 `queries.ts` are exempt because they are read through the lazily imported module
 namespace, which static analysis cannot follow. Packages loaded only by tools or
 at runtime (`@effect/ui-devtools`, which the entry imports only for
@@ -162,7 +180,14 @@ deployed service is used. Before restarting during an edit, it waits for the
 answer and rollback backup in the store and for its writes to be saved;
 an input's DOM value alone does not prove durability. Page-leaving flushes
 are best effort, so this journey does not promise immediate-reload durability.
-Unit tests separately check deterministic event
+Property tests (`it.prop` from `@effect/vitest`, inputs generated from Effect
+Schemas) check rules that must hold for every input: time breakdowns account
+for each task's time once and total 100%, CSV cells read back exactly and never
+start a spreadsheet formula, a backup restores everything it wrote, and the
+session machine keeps its rules for any sequence of events. When one fails, it
+prints a shrunk input and a `Replay` token. `src/app/staleResults.test.ts`
+checks that a store read delivered after the route moved on does not replace
+the open item. Unit tests separately check deterministic event
 replay; `src/store/*.browser.ts` check event-handler guards and queries
 against a real in-memory store. The local production preview checks native WebMCP
 discovery after declining, approving and revoking access with Chromium’s testing
@@ -220,8 +245,7 @@ patterns without installing anything. On 2026-11-26 it reported one candidate,
 `dark-mode-toggle`, which does not apply: the `.dark` class already sets
 `color-scheme`, an inline script applies the saved scheme before paint, and the
 control lives in Settings. Vercel's checklist flags `transition-all` in the
-Foldcn registry components; that is upstream anatomy, kept as described in
-[interface conventions](interface.md). Apply findings that fit the
+registry components; that is upstream shadcn/ui anatomy, kept on purpose. Apply findings that fit the
 [interface conventions](interface.md); the conventions win over generic
 advice (for example, sentence-case buttons over title case).
 
@@ -277,7 +301,7 @@ failure for the document's lifetime. `OPTIO_URL` overrides the preview URL.
 ## Dependencies and generated assets
 
 - The UI runs on Effect UI (`@effect/ui`, `@effect/ui-kit`; DevTools
-  `@effect/ui-devtools`), the successor to FoldKit 0.x, which it replaced. It
+  `@effect/ui-devtools`). It
   is a public preview with no npm release: all three install from the
   pkg.pr.new snapshot of Effect-TS/ui commit `7bff56b`, pinned by URL and
   lockfile hash. `pnpm-workspace.yaml` overrides `@effect/ui` and
@@ -343,9 +367,8 @@ failure for the document's lifetime. `OPTIO_URL` overrides the preview URL.
   Audit includes development dependencies because they can affect shipped code.
 - Registry components are project-owned copies. Review upstream changes before
   replacing them; preserve the [interface conventions](interface.md).
-- Refresh component style presets with `node scripts/update-foldcn-styles.mjs`,
-  then `pnpm exec vp fmt src/web/componentStyles.generated.ts`. The generator
-  updates classes, not behavior or dependencies; it rejects ambiguous matches.
+- Component style presets live in `src/web/stylePresets.ts`. Edit them by hand
+  and check each preset in the browser tests (`presentation.browser.ts`).
 - Regenerate PNG app icons with `node scripts/gen-icons.ts` (Node 24 runs the TypeScript
   directly). They follow `public/icon.svg`; maskable icons keep the glyph in the safe zone.
 

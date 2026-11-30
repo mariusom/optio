@@ -11,7 +11,7 @@ Foldcn registry components and generated style data
 ----------------------------------------------------
 
 Portions of src/components/ui and the style data in
-src/web/componentStyles.generated.ts are copied or adapted from Foldcn registry
+src/web/stylePresets.ts are copied or adapted from Foldcn registry
 modules. Optio's copies have been translated to Effect UI builders and locally
 modified. The generated table contains class strings retrieved from 17 Foldcn
 registry modules in the Nova, Vega, Maia, Lyra, Mira, Luma, Sera, and Rhea

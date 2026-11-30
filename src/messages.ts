@@ -5,7 +5,7 @@ import { FieldDef } from "./domain/fields";
 import { RouteSchema } from "./web/routes";
 import { TemplateReport, TemplateSummary } from "./web/types";
 import { Accent, ControlSize, Font, IconLibrary, Look, Theme } from "./web/theme";
-import { FoldcnStyle } from "./web/style";
+import { StylePreset } from "./web/style";
 import { RunnerDataSchema } from "./web/features/session/runner";
 import {
   ActiveSessionSummary,
@@ -41,10 +41,10 @@ export const Message = UiSchema.TaggedEnum({
   CompletedApplyColorScheme: {},
   AppUpdateReady: {},
   ClickedApplyUpdate: {},
-  SelectedStyle: { style: FoldcnStyle },
+  SelectedStyle: { style: StylePreset },
   CompletedSaveStyle: {
-    style: FoldcnStyle,
-    appliedStyle: FoldcnStyle,
+    style: StylePreset,
+    appliedStyle: StylePreset,
     saved: Schema.Boolean,
     loadFailed: Schema.Boolean,
   },

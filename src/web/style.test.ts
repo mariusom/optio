@@ -11,16 +11,16 @@ import {
   setCurrentStyle,
 } from "./style";
 
-describe("Foldcn component style", () => {
+describe("component style preset", () => {
   it.effect("defaults invalid preferences and round-trips every style", () =>
     Effect.gen(function* () {
       const missing = yield* readStyle;
       expect(missing).toBe("nova");
       const store = yield* KeyValueStore.KeyValueStore;
-      yield* store.set("optio-foldcn-style", "unknown");
+      yield* store.set("optio-style", "unknown");
       const unknown = yield* readStyle;
       expect(unknown).toBe("nova");
-      yield* store.set("optio-foldcn-style", "default");
+      yield* store.set("optio-style", "default");
       const legacy = yield* readStyle;
       expect(legacy).toBe("nova");
       for (const style of [
@@ -37,6 +37,19 @@ describe("Foldcn component style", () => {
         const savedStyle = yield* readStyle;
         expect(savedStyle).toBe(style);
       }
+    }).pipe(Effect.provide(KeyValueStore.layerMemory)),
+  );
+
+  it.effect("keeps a preset saved under the previous key and moves it", () =>
+    Effect.gen(function* () {
+      const store = yield* KeyValueStore.KeyValueStore;
+      yield* store.set("optio-foldcn-style", "vega");
+      const read = yield* readStyle;
+      const moved = yield* store.get("optio-style");
+      const previous = yield* store.get("optio-foldcn-style");
+      expect(read).toBe("vega");
+      expect(moved).toBe("vega");
+      expect(previous).toBeUndefined();
     }).pipe(Effect.provide(KeyValueStore.layerMemory)),
   );
 
