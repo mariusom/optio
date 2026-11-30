@@ -185,10 +185,16 @@ Schemas) check rules that must hold for every input: time breakdowns account
 for each task's time once and total 100%, CSV cells read back exactly and never
 start a spreadsheet formula, a backup restores everything it wrote, and the
 session machine keeps its rules for any sequence of events. When one fails, it
-prints a shrunk input and a `Replay` token. `src/app/staleResults.test.ts`
-checks that a store read delivered after the route moved on does not replace
-the open item. Unit tests separately check deterministic event
-replay; `src/store/*.browser.ts` check event-handler guards and queries
+prints a shrunk input and a `Replay` token. `src/store/replay.test.ts` applies
+random sequences of store events and checks the handler rules from
+[architecture](architecture.md): a repeated event changes nothing, reopening
+replays the journal into the same tables, one session stays live, first times
+win, a restore keeps existing rows, and a write the journal refuses (storage
+full, or a tab killed before the write finished) leaves no trace on screen or
+after reopening. Run it after changing `store/materialize.ts` or
+`store/openStore.ts`. `src/app/staleResults.test.ts` checks on screen that a
+store read delivered after the route moved on, including a late "not found",
+does not replace or close the open item. `src/store/*.browser.ts` check event-handler guards and queries
 against a real in-memory store. The local production preview checks native WebMCP
 discovery after declining, approving and revoking access with Chromium’s testing
 flag. This does not exercise a hosted assistant or the origin-bound trial token.

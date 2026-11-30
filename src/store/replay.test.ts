@@ -120,10 +120,13 @@ const apply = (steps: ReadonlyArray<number>) => {
   return state;
 };
 
-/** Plain, comparable copy of every table. */
+/** Each table's rows by key. Row order is not part of a table: queries sort what they show. */
 const snapshot = (state: StoreState) =>
   Object.fromEntries(
-    Object.entries(state).map(([table, rows]) => [table, [...(rows as Map<string, unknown>)]]),
+    Object.entries(state).map(([table, rows]) => [
+      table,
+      [...(rows as Map<string, unknown>)].toSorted(([a], [b]) => a.localeCompare(b)),
+    ]),
   );
 
 describe("store replay properties", () => {
@@ -200,6 +203,59 @@ describe("store replay properties", () => {
         const replayed = reopened.query({ run: snapshot });
         expect(replayed).toEqual(written);
         expect(written).toEqual(snapshot(apply(steps)));
+      }),
+    { arbitrary: { runs: 40, size: 30 } },
+  );
+
+  it.effect.prop(
+    "a write the journal does not save leaves no trace, on screen or after reopening",
+    {
+      steps: Steps,
+      refused: Schema.Array(Schema.Boolean),
+    },
+    ({ steps, refused }) =>
+      Effect.gen(function* () {
+        const memory = yield* EventJournal.makeMemory;
+        let batch = 0;
+        // The handlers run, then the journal refuses to commit: storage full,
+        // or a tab killed before IndexedDB finished the write.
+        const journal: typeof memory = {
+          ...memory,
+          writeMany: (options) =>
+            refused[batch++]
+              ? memory.writeMany({
+                  ...options,
+                  effect: (entries) =>
+                    Effect.andThen(
+                      options.effect(entries),
+                      Effect.fail(
+                        new EventJournal.EventJournalError({
+                          method: "writeMany",
+                          cause: "refused",
+                        }),
+                      ),
+                    ),
+                })
+              : memory.writeMany(options),
+        };
+        const open = makeStore(Layer.succeed(EventJournal.EventJournal, journal), "in-memory").pipe(
+          Scope.provide(Scope.makeUnsafe()),
+        );
+        const store = yield* open;
+        const saved: Array<number> = [];
+        for (let start = 0; start < steps.length; start += 3) {
+          const chunk = steps.slice(start, start + 3);
+          const refusedNow = refused[batch] ?? false;
+          const exit = yield* Effect.exit(store.commit(...chunk.map((step) => pool[step]!)));
+          expect(exit._tag).toBe(refusedNow ? "Failure" : "Success");
+          if (!refusedNow) saved.push(...chunk);
+          // Later writes decide from the saved tables, never from the refused one.
+          const shown = store.query({ run: snapshot });
+          expect(shown).toEqual(snapshot(apply(saved)));
+        }
+        const reopened = yield* open;
+        const replayed = reopened.query({ run: snapshot });
+        expect(replayed).toEqual(snapshot(apply(saved)));
       }),
     { arbitrary: { runs: 40, size: 30 } },
   );
