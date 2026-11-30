@@ -8,4 +8,7 @@
 - For setup, verification and dependency updates, follow
   [development](docs/development.md). Keep technical documentation there and the
   README focused on what the app does.
+- To add a message, a store event or an agent action, follow its skill in
+  `.agents/skills/` (`adding-messages`, `adding-store-events`,
+  `adding-agent-actions`).
 - `CLAUDE.md` is a symlink to this file; maintain one set of instructions.
