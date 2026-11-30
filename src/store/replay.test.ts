@@ -129,6 +129,60 @@ const snapshot = (state: StoreState) =>
     ]),
   );
 
+/**
+ * Applies `applied` in order and checks the handler rules after each event:
+ * one live session and one default template, first finish and answer times
+ * win, a restore only adds, tasks only in a live session, no orphaned answers.
+ */
+const expectHandlerRules = (applied: ReadonlyArray<StoreEvent>) => {
+  const state = emptyState();
+  const firstFinish = new Map<string, number>();
+  for (const event of applied) {
+    const before = snapshot(state);
+    const startDates = new Map(
+      [...state.sessionTaskFields].map(([id, row]) => [id, row.startDate?.getTime() ?? null]),
+    );
+    // Only spawning a task creates its answers afresh; nothing else resets them.
+    const spawned = event.name === "v2.TaskSpawned" ? event.args : null;
+    const intoLive = spawned !== null && state.sessions.get(spawned.sessionId)?.endedAt === null;
+    materialize(state, event);
+    // Tasks are only spawned into the live session.
+    if (spawned !== null && !intoLive)
+      expect(snapshot(state).sessionTasks).toEqual(before.sessionTasks);
+    // Restoring a backup only adds: every existing row stays as it was.
+    if (event.name === "v3.BackupRestored")
+      for (const [table, rows] of Object.entries(before))
+        expect(snapshot(state)[table]).toEqual(expect.arrayContaining(rows));
+    // A field's first answer stamps its start; later writes, clears and
+    // edit-cancel rollbacks keep it.
+    for (const [id, row] of state.sessionTaskFields) {
+      const previous = startDates.get(id);
+      if (previous !== undefined && previous !== null && row.taskId !== spawned?.id)
+        expect(row.startDate?.getTime()).toBe(previous);
+    }
+    const live = [...state.sessions.values()].filter((session) => session.endedAt === null);
+    expect(live.length).toBeLessThanOrEqual(1);
+    const defaults = [...state.templates.values()].filter((template) => template.isDefault === 1);
+    expect(defaults.length).toBeLessThanOrEqual(1);
+    if (spawned !== null) firstFinish.delete(spawned.id);
+    for (const task of state.sessionTasks.values()) {
+      if (task.endDate === null) {
+        expect(firstFinish.has(task.id)).toBe(false);
+        continue;
+      }
+      const first = firstFinish.get(task.id) ?? task.endDate.getTime();
+      firstFinish.set(task.id, first);
+      expect(task.endDate.getTime()).toBe(first);
+    }
+    for (const id of firstFinish.keys()) if (!state.sessionTasks.has(id)) firstFinish.delete(id);
+    for (const section of state.taskSectionRecords.values())
+      expect(state.taskRecords.has(section.taskRecordId)).toBe(true);
+    for (const answer of state.sessionTaskFields.values())
+      expect(state.sessionTasks.has(answer.taskId)).toBe(true);
+  }
+  return state;
+};
+
 describe("store replay properties", () => {
   it.prop(
     "a repeated event changes nothing",
@@ -143,47 +197,36 @@ describe("store replay properties", () => {
   );
 
   it.prop(
-    "keeps one live session, first times and existing rows, with no orphaned answers",
+    "keeps one live session and default, first times and existing rows, no orphaned answers",
     { steps: Steps },
     ({ steps }) => {
-      const state = emptyState();
-      const firstFinish = new Map<string, number>();
-      for (const step of steps) {
-        const event = pool[step]!;
-        const before = snapshot(state);
-        const startDates = new Map(
-          [...state.sessionTaskFields].map(([id, row]) => [id, row.startDate?.getTime()]),
-        );
-        materialize(state, event);
-        // Restoring a backup only adds: every existing row stays as it was.
-        if (event.name === "v3.BackupRestored")
-          for (const [table, rows] of Object.entries(before))
-            expect(snapshot(state)[table]).toEqual(expect.arrayContaining(rows));
-        // A field's first answer stamps its start; later writes keep it.
-        for (const [id, row] of state.sessionTaskFields) {
-          const previous = startDates.get(id);
-          if (previous !== undefined && row.startDate !== null)
-            expect(row.startDate.getTime()).toBe(previous);
-        }
-        const live = [...state.sessions.values()].filter((session) => session.endedAt === null);
-        expect(live.length).toBeLessThanOrEqual(1);
-        for (const task of state.sessionTasks.values()) {
-          if (task.endDate === null) {
-            firstFinish.delete(task.id);
-            continue;
-          }
-          const first = firstFinish.get(task.id) ?? task.endDate.getTime();
-          firstFinish.set(task.id, first);
-          expect(task.endDate.getTime()).toBe(first);
-        }
-        for (const id of firstFinish.keys())
-          if (!state.sessionTasks.has(id)) firstFinish.delete(id);
-        for (const section of state.taskSectionRecords.values())
-          expect(state.taskRecords.has(section.taskRecordId)).toBe(true);
-      }
+      expectHandlerRules(steps.map((step) => pool[step]!));
     },
     { arbitrary: { runs: 300, size: 60 } },
   );
+
+  // Random sequences rarely reach this journey, so it runs every time.
+  it("keeps a field's first answer time when an edit is cancelled", () => {
+    const state = expectHandlerRules([
+      events.sessionStarted({
+        id: "s1",
+        templateId: "t1",
+        templateName: "t1",
+        sessionName: "",
+        now: at(4),
+      }),
+      events.taskSpawned({ sessionId: "s1", id: "k1", orderIndex: 0, fields: [field("f", "d")] }),
+      events.taskFieldValueChanged({ id: "k1:f", value: "typed", now: at(50) }),
+      events.taskFinished({ id: "k1", endedAt: at(55) }),
+      events.taskEditStarted({ sessionId: "s1", id: "k1" }),
+      events.taskFieldValueChanged({ id: "k1:f", value: "changed", now: at(60) }),
+      events.taskEditCancelled({ id: "k1" }),
+    ]);
+    expect(state.sessionTaskFields.get("k1:f")).toMatchObject({
+      value: "typed",
+      startDate: at(50),
+    });
+  });
 
   it.effect.prop(
     "reopening the store replays the journal into the same tables",
