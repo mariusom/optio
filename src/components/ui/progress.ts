@@ -27,7 +27,7 @@ type ProgressConfig = Readonly<{
 }>;
 
 /** Native `role="progressbar"` markup over a 0–100 range (the kit's Progress
- *  is a headless Component instance); the wrapper owns Foldcn styling. */
+ *  is a headless Component instance); the wrapper owns the styling. */
 export const progress = <M>(config: ProgressConfig, h: H<M>): Ui => {
   const value = Math.min(100, Math.max(0, config.value));
   const state = value >= 100 ? "complete" : "loading";

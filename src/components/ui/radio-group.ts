@@ -27,8 +27,8 @@ import {
  */
 
 /** Upstream group component string. Horizontal orientation appends a
- *  responsive row extension (foldcn API exposes orientation; upstream leaves
- *  layout to the consumer). */
+ *  responsive row extension (the shadcn upstream leaves layout to the
+ *  consumer). */
 export const radioGroupClass = "grid gap-2 w-full";
 
 export const radioGroupVerticalClass = "grid gap-2 w-full";

@@ -5,7 +5,7 @@ import { parseRoute } from "./web/routes";
 import { GeneratePlaceholderName } from "./app/commands";
 import { AssistantAccess, initialModel } from "./app/model";
 import { Accent, ControlSize, Font, IconLibrary, Look, Theme } from "./web/theme";
-import { FoldcnStyle } from "./web/style";
+import { StylePreset } from "./web/style";
 
 export { Model } from "./app/model";
 export { subscriptions } from "./app/subscriptions";
@@ -16,7 +16,7 @@ export { view } from "./app/view";
 export const Flags = Schema.Struct({
   assistantAccess: AssistantAccess,
   theme: Theme,
-  style: FoldcnStyle,
+  style: StylePreset,
   font: Font,
   iconLibrary: IconLibrary,
   accent: Accent,

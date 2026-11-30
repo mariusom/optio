@@ -9,7 +9,7 @@ import { input } from "./input";
 import { checkbox } from "./checkbox";
 import { fieldset, label, fieldLabel } from "./fieldset";
 import { spinner } from "./spinner";
-import { foldcnStyles, setCurrentStyle } from "@/web/style";
+import { stylePresets, setCurrentStyle } from "@/web/style";
 import "../../index.css";
 
 /** Messages are the selected radio value, or "noop" for inert actions. */
@@ -47,7 +47,7 @@ afterEach(async () => {
   await setCurrentStyle("nova");
 });
 
-it.each(foldcnStyles)("%s fieldset labels reflect native disabled state", async (style) => {
+it.each(stylePresets)("%s fieldset labels reflect native disabled state", async (style) => {
   await page.viewport(390, 844);
   await setCurrentStyle(style);
   await mount((_, h) =>

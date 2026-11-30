@@ -26,9 +26,9 @@ import {
   type Theme,
 } from "./theme";
 import { setCurrentIconLibrary } from "../lib/iconPreference";
-import { getCurrentStyle, readStyle, saveStyle, setCurrentStyle, type FoldcnStyle } from "./style";
+import { getCurrentStyle, readStyle, saveStyle, setCurrentStyle, type StylePreset } from "./style";
 
-/** A Foldcn style preset that could not be downloaded or applied. */
+/** A style preset that could not be downloaded or applied. */
 class StyleLoadError extends Schema.TaggedError<
   StyleLoadError,
   { readonly brand: unique symbol }
@@ -36,7 +36,7 @@ class StyleLoadError extends Schema.TaggedError<
   cause: Schema.Defect(),
 }) {}
 
-const applyStyle = (style: FoldcnStyle) =>
+const applyStyle = (style: StylePreset) =>
   Effect.tryPromise({
     try: () => setCurrentStyle(style),
     catch: (cause) => StyleLoadError.make({ cause }),
@@ -252,15 +252,15 @@ export const initializeStyle = Effect.gen(function* () {
     Effect.catch(() => Effect.promise(() => setCurrentStyle("nova"))),
   );
   const appliedStyle = getCurrentStyle();
-  document.documentElement.dataset.foldcnStyle = appliedStyle;
+  document.documentElement.dataset.stylePreset = appliedStyle;
   return appliedStyle;
 });
 
-export const changeStyle = Effect.fn("changeStyle")(function* (style: FoldcnStyle) {
+export const changeStyle = Effect.fn("changeStyle")(function* (style: StylePreset) {
   const applied = yield* applyStyle(style).pipe(Effect.orElseSucceed(() => null));
   if (applied === false) return null; // A newer selection superseded this download.
   if (applied === null) return { appliedStyle: getCurrentStyle(), saved: false, loadFailed: true };
-  document.documentElement.dataset.foldcnStyle = style;
+  document.documentElement.dataset.stylePreset = style;
   const saved = yield* saveStyle(style).pipe(
     withLocalPreferences,
     Effect.matchCause({ onSuccess: () => true, onFailure: () => false }),

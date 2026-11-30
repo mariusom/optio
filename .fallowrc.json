@@ -8,7 +8,7 @@
     "scripts/**/*.{mjs,ts}",
     "vite.config.ts"
   ],
-  "ignorePatterns": ["src/web/componentStyles.generated.ts", "src/components/ui/label.ts"],
+  "ignorePatterns": ["src/web/stylePresets.ts", "src/components/ui/label.ts", ".amp/**"],
   "ignoreExports": [
     {
       "file": "src/components/ui/**",

@@ -89,6 +89,8 @@ const lint: UserConfig["lint"] = {
   // effecttsgo is the Effect-patched binding's plugin (`effect-tsgo vp check`);
   // only `effect-tsgo patch` adds it to Oxlint's config types.
   plugins: ["typescript", "unicorn", "oxc", "import", "promise", "effecttsgo" as never],
+  // Optio's Effect UI rules; see docs/development.md.
+  jsPlugins: ["./scripts/lint/optio-plugin.mjs"],
   categories: { correctness: "error", suspicious: "error" },
   rules: {
     ...effectRules,
@@ -115,9 +117,17 @@ const lint: UserConfig["lint"] = {
     "import/no-default-export": "off",
     "no-console": "off",
     "no-underscore-dangle": ["error", { allow: ["_tag"] }],
+    "optio/keyed-mapped-rows": "error",
+    "optio/no-index-view-keys": "error",
   },
   overrides: [
     { files: ["scripts/**"], rules: effectRulesOff },
+    {
+      // Update plans state and Commands; only Commands and Subscriptions touch the browser.
+      files: ["src/app/update.ts", "src/app/*Update.ts", "src/app/model.ts", "src/machine/**/*.ts"],
+      excludeFiles: ["**/*.test.ts"],
+      rules: { "optio/pure-update": "error" },
+    },
     {
       files: ["src/**/*.test.ts", "src/**/*.browser.ts", "vite.config.ts"],
       rules: effectNativeExemptions,
@@ -135,8 +145,8 @@ const lint: UserConfig["lint"] = {
       rules: { "max-nested-callbacks": ["error", 4] },
     },
     {
-      // Generated registry data is not hand-maintained application logic.
-      files: ["src/web/componentStyles.generated.ts"],
+      // Style preset data, not application logic.
+      files: ["src/web/stylePresets.ts"],
       rules: { "max-lines": "off" },
     },
     {

@@ -54,6 +54,9 @@ export const historyHandlers = (model: Model): HistoryHandlers => ({
             ? [NavigateInternal.make({ url: hrefFor(HistoryTab()) })]
             : [],
       };
+    // A read started for an earlier session can arrive after the route moved on.
+    if (model.route._tag !== "SessionDetail" || model.route.sessionId !== detail.id)
+      return { model };
     return {
       model: {
         ...model,

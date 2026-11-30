@@ -1,4 +1,5 @@
-import { describe, expect, it } from "vite-plus/test";
+import { Schema } from "effect";
+import { describe, expect, it } from "@effect/vitest";
 
 import {
   buildArchiveCsv,
@@ -370,4 +371,59 @@ describe("formatEndTime", () => {
       `T0, ${formatDay(new Date(2026, 9, 11, 0, 2).getTime())}`,
     );
   });
+});
+
+/** One CSV row per RFC 4180, written independently of `csvEscaped`. */
+const parseCsvRow = (row: string): Array<string> => {
+  const cells: Array<string> = [];
+  let index = 0;
+  for (;;) {
+    let cell = "";
+    if (row[index] === '"') {
+      index += 1;
+      for (;;) {
+        const quote = row.indexOf('"', index);
+        if (quote === -1) throw new Error(`Unterminated quoted cell in ${JSON.stringify(row)}`);
+        cell += row.slice(index, quote);
+        if (row[quote + 1] === '"') {
+          cell += '"';
+          index = quote + 2;
+        } else {
+          index = quote + 1;
+          break;
+        }
+      }
+    } else {
+      const comma = row.indexOf(",", index);
+      const end = comma === -1 ? row.length : comma;
+      cell = row.slice(index, end);
+      if (/["\r\n]/.test(cell))
+        throw new Error(`Unquoted special character in ${JSON.stringify(row)}`);
+      index = end;
+    }
+    cells.push(cell);
+    if (index === row.length) return cells;
+    if (row[index] !== ",") throw new Error(`Expected a comma in ${JSON.stringify(row)}`);
+    index += 1;
+  }
+};
+
+const Cells = Schema.Array(Schema.String).check(Schema.isMinLength(1));
+
+describe("csvEscaped properties", () => {
+  it.prop("raw cells read back exactly as they were answered", { cells: Cells }, ({ cells }) => {
+    expect(parseCsvRow(cells.map((cell) => csvEscaped(cell)).join(","))).toEqual(cells);
+  });
+
+  it.prop(
+    "spreadsheet cells never start a formula and only ever gain a leading apostrophe",
+    { cells: Cells },
+    ({ cells }) => {
+      const read = parseCsvRow(cells.map((cell) => csvEscaped(cell, true)).join(","));
+      read.forEach((cell, index) => {
+        expect([cells[index], `'${cells[index]}`]).toContain(cell);
+        expect(cell).not.toMatch(/^[\s\p{Cc}]*[=+\-@＝＋－＠]/u);
+      });
+    },
+  );
 });

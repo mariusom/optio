@@ -14,7 +14,7 @@ import {
   saveThemeChoice,
 } from "../web/browserTheme";
 import { Accent, ControlSize, Font, IconLibrary, Look, Theme } from "../web/theme";
-import { FoldcnStyle } from "../web/style";
+import { StylePreset } from "../web/style";
 import {
   CancelEdit,
   AdjustCounter,
@@ -53,7 +53,7 @@ const ApplyColorScheme = Command.make(
   ({ dark }) => Effect.as(applyColorScheme(dark), Message.CompletedApplyColorScheme()),
 );
 
-const SaveStyle = Command.make("SaveStyle", { args: { style: FoldcnStyle } }, ({ style }) =>
+const SaveStyle = Command.make("SaveStyle", { args: { style: StylePreset } }, ({ style }) =>
   Effect.map(changeStyle(style), (result) =>
     // A newer selection superseded this one before its styles loaded.
     result === null ? Component.noop : Message.CompletedSaveStyle({ style, ...result }),

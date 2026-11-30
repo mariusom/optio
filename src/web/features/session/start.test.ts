@@ -28,7 +28,7 @@ const t = (overrides: Partial<TemplateSummary> & { id: string }): TemplateSummar
   ...overrides,
 });
 
-describe("Foldcn session launcher", () => {
+describe("session launcher", () => {
   const model: Parameters<typeof startView>[0] = {
     templates: [t({ id: "a", name: "Assembly" }), t({ id: "b", name: "Patient care" })],
     selectedTemplateId: "a",
@@ -63,7 +63,7 @@ describe("Foldcn session launcher", () => {
     }),
   );
 
-  effectIt.effect("dispatches start through the Foldcn button", () =>
+  effectIt.effect("dispatches start through the start button", () =>
     Effect.gen(function* () {
       const s = yield* showing(model);
       s.click(start).emitted(Message.ClickedStartSession());

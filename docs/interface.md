@@ -2,13 +2,12 @@
 
 Use [app primitives](../src/components/app) for navigation, grouped lists,
 feedback and sheets. They compose project-owned [registry components](../src/components/ui)
-from [Foldcn](https://foldcn.elianiva.com), ported to Effect UI element chains
-(`h.div.class(...).children(...)`) and, where it has a stateless view function,
-[`@effect/ui-kit`](https://ui.effect.website) (button, input, switch,
-separator; features use its `Toggle` directly for pressed buttons). Foldcn
-targets FoldKit, so its upstream APIs no longer apply as is: keep its class
-strings and anatomy, and review local customizations before refreshing a
-registry item.
+built from Effect UI element chains (`h.div.class(...).children(...)`) and,
+where it has a stateless view function, [`@effect/ui-kit`](https://ui.effect.website)
+(button, input, switch, separator; features use its `Toggle` directly for
+pressed buttons). The class strings and anatomy follow shadcn/ui; review local
+customizations before changing a registry item. Where they came from is recorded
+in [third-party notices](../licenses/copied-source-and-runtime-notices.txt).
 
 - Use semantic colors and Tailwind spacing. Primary controls keep 44px touch
   targets (`h-11`); large buttons use `h-12`. Pages control layout, while shared
@@ -23,7 +22,7 @@ registry item.
   spans the window, and from 1280px the form keeps a matching left gutter
   while the panel is open, so the session stays centred.
 - History and Templates are tables built with `dataGrid` (app primitives) on
-  the Foldcn `table` builders and TanStack Table core: search, sortable
+  the registry `table` builders and TanStack Table core: search, sortable
   column headers (`aria-sort`), optional column filters and a match count.
   The Model owns each grid's state (`historyGrid`, `templatesGrid`); the view
   sends the next state in one `ChangedGrid` Message. Columns marked `from`
@@ -110,114 +109,5 @@ primitives) for short single choices such as appearance and icon style.
 
 Component style presets are separate from appearance and preserve app-owned
 layout and touch sizing. Default/Nova keeps local defaults; other styles use
-upstream radii. Use the generator described in [development](development.md)
-instead of editing the generated style table.
-
-## Foldcn component review — 2026-09-29
-
-Reviewed the 66-item registry against upstream
-[`a6a82bd`](https://github.com/elianiva/foldcn/commit/a6a82bd820578ef064257c39ea81ec77ea45a0dc).
-Registry URLs are live, not commit-pinned. Rechecked on 2026-10-10 against
-[`5fa3b78`](https://github.com/elianiva/foldcn/commit/5fa3b78): the only change is
-a new `message` component; no imported component changed. Rechecked on
-2026-10-26 against [`2b69296`](https://github.com/elianiva/foldcn/commit/2b69296):
-no new items, no imported component or per-style CSS changed (only type-level
-FoldKit 0.169 fixes in command, sidebar, toast and virtual-list), so the style
-table is current. The base style only bumped dependency ranges; its
-`@layer base` is unchanged, and ours deliberately keeps a full-strength ring
-outline, `:focus-visible` outline and `font-sans` (`no-scrollbar` and the
-accordion keyframes have no consumer). The unchanged `login-form`,
-`settings-page` and `data-table` blocks are starters, not components: Optio has
-no sign-in, its settings page already composes the same primitives (and has
-no profile or save step), and `data-table` is a starter that leaves sorting
-to the consumer; the app's `dataGrid` composes the imported `table` with
-TanStack Table core instead. The 17 modules the app renders have
-style mappings for the eight presets (skeleton, progress and kbd were added on
-2026-10-10 for loading pages, required-answer progress and the record shortcut); checkbox, fieldset,
-label, radio-group and separator keep their local classes under every preset
-until they gain a consumer (add them to the generator then), because every
-mapped class ships in the CSS bundle. The `table` builders (added 2026-11-21) also keep
-their local classes; the grid supplies its own cell padding and card surface.
-Local touch sizing and compact field
-layouts remain intentional overrides. “Unchanged” below means the
-authored component had no upstream change since the September 9 snapshot.
-
-| Local component | Update and usage decision                                                                                                                                                                |
-| --------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| alert           | Added; app notices use its description and action slots, preserving severity, status/alert roles and 44px dismissal.                                                                     |
-| alert-dialog    | Forward explicit description presence; app confirmations use the app sheet instead.                                                                                                      |
-| badge           | Unchanged; retain status badges.                                                                                                                                                         |
-| button          | Unchanged; retain shared actions and touch sizes.                                                                                                                                        |
-| card            | Unchanged; retain card styling used by app primitives.                                                                                                                                   |
-| checkbox        | Forward description presence; retain wrapper without replacing existing specialized controls.                                                                                            |
-| dialog          | Forward explicit description presence; a `view` function on a native modal dialog. App sheets use their own `<dialog>` (see above).                                                      |
-| empty           | Unchanged; retain app empty states.                                                                                                                                                      |
-| fieldset        | Added for the updated radio field/choice-card anatomy; includes grouped fields and error rendering.                                                                                      |
-| input           | Forward description presence; retain compact label/control layout and mobile sizing.                                                                                                     |
-| kbd             | Added for the runner's Ctrl/⌘+Enter hint; key text uses `text-foreground/80` at the call site for 4.5:1 on the muted key.                                                                |
-| item            | Unchanged; retain shared list-row styling.                                                                                                                                               |
-| label           | Unchanged; retain helper without forcing a migration of app labels.                                                                                                                      |
-| native-select   | Forward description presence; retain native selects.                                                                                                                                     |
-| progress        | A local `role="progressbar"` view supplies the range, fill and accessibility attributes; it keeps the Foldcn slots and the runner's required-answer label.                               |
-| radio-group     | Add field/choice-card layouts, invalid state and description presence; disabled buttons stay out of tab order. Preserve legacy renderer. Do not replace the runner's native radio grids. |
-| separator       | Unchanged; retained, no new consumer.                                                                                                                                                    |
-| sheet           | Forward explicit description presence; the responsive app sheet keeps its own bottom-sheet/card panel, plus a right-hand side placement for the runner's task list.                      |
-| skeleton        | Unchanged; loading pages use it through `skeletonPage`.                                                                                                                                  |
-| spinner         | Added to session loading; decorative icon with reduced-motion support and one parent live status.                                                                                        |
-| table           | Added (2026-11-21) for the History and Templates data grids; the builders are unchanged from upstream.                                                                                   |
-| switch          | Forward description presence; retain settings toggles and local label layout.                                                                                                            |
-| textarea        | Forward description presence; retain editor sizing.                                                                                                                                      |
-
-The app keeps its explicit native-dialog Mount lifecycle. Since the move to
-Effect UI, the registry dialog, sheet and alert-dialog are stateless view
-functions without the upstream enter/leave animations; no page renders them.
-
-The remaining catalog items were evaluated against existing use cases, rather
-than copied without consumers. “New” identifies additions since September 9.
-
-| Not imported           | Fit assessment                                                                                 |
-| ---------------------- | ---------------------------------------------------------------------------------------------- |
-| accordion              | No existing collapsible section requiring this interaction.                                    |
-| animation              | Existing CSS transitions and reduced-motion rules suffice.                                     |
-| aspect-ratio           | No media presentation needing a ratio wrapper.                                                 |
-| attachment             | No file-attachment workflow.                                                                   |
-| avatar                 | No account/profile UI.                                                                         |
-| breadcrumb             | Current shallow navigation uses back actions.                                                  |
-| bubble (new)           | No chat UI.                                                                                    |
-| button-group           | Settings' segmented choices are form selections, so native radios serve them better.           |
-| calendar               | No date-selection workflow.                                                                    |
-| carousel (new)         | No slide/media workflow; would add Embla unnecessarily.                                        |
-| collapsible            | No current disclosure interaction to replace.                                                  |
-| combobox               | Short option lists do not need autocomplete.                                                   |
-| command                | No requested command-palette workflow.                                                         |
-| context-menu           | Keep visible touch-accessible actions; upstream also lacks pointer-position anchoring.         |
-| date-picker            | No date input requiring a popup calendar.                                                      |
-| direction              | No existing runtime direction switch.                                                          |
-| drag-and-drop          | Keep explicit reorder controls and keyboard access.                                            |
-| drawer                 | Preserve current responsive sheets; drag dismissal would change behavior.                      |
-| file-drop              | No import/upload workflow.                                                                     |
-| hover-card             | Essential information must remain visible on touch devices.                                    |
-| input-group            | Current fields do not need shared-border add-ons.                                              |
-| input-otp              | No authentication/OTP workflow.                                                                |
-| listbox                | Native selects already serve current selection needs.                                          |
-| marker                 | Existing status badges and notices cover current indicators.                                   |
-| message (new)          | Chat message layout; Optio has no chat or transcript.                                          |
-| menu                   | Keep visible actions rather than hiding them in dropdowns.                                     |
-| menubar                | Not a desktop menu-driven app; upstream lacks cross-menu arrow traversal.                      |
-| message-scroller (new) | No transcript or live-edge chat scrolling.                                                     |
-| nav                    | Existing app navigation already owns active routes and responsive copies.                      |
-| navigation-menu        | No nested hover navigation.                                                                    |
-| pagination (new)       | Current lists are not paged.                                                                   |
-| popover                | No existing floating-panel interaction to replace.                                             |
-| questionnaire (new)    | Step/skip flow does not match timed observations, revisiting tasks or persisted edit rollback. |
-| resizable              | Existing responsive columns do not need user-controlled splitters.                             |
-| scroll-area (new)      | Preserve native scrolling and current focus/scroll targets.                                    |
-| select                 | Native-select covers the current use cases without an extra submodel.                          |
-| sidebar                | Preserve bottom tabs, compact/labeled sidebar breakpoints and live-session task column.        |
-| slider                 | Exact numeric entry is more appropriate for existing questions.                                |
-| tabs                   | App tabs are route navigation, not an in-page tab-panel widget.                                |
-| toast                  | Persistent inline errors and explicit refresh prompts must not auto-dismiss.                   |
-| toggle                 | Existing switches and buttons already express boolean/actions semantics.                       |
-| toggle-group           | Evaluated for segmented settings; a stateful submodel adds machinery native radios avoid.      |
-| tooltip                | Essential labels/help already remain visible and touch-accessible.                             |
-| virtual-list           | No measured rendering bottleneck justifies changing focus/scroll behavior.                     |
+upstream radii. Their classes live in `src/web/stylePresets.ts`, keyed by
+class constant or variant; edit them there and check every preset.

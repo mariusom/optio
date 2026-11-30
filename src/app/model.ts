@@ -4,7 +4,7 @@ import { FieldDef, FieldKind } from "../domain/fields";
 import { RunnerStateSchema } from "../web/features/session/runner";
 import { RouteSchema, type Route } from "../web/routes";
 import { Accent, ControlSize, defaultLook, Font, IconLibrary, Look, Theme } from "../web/theme";
-import { FoldcnStyle } from "../web/style";
+import { StylePreset } from "../web/style";
 import { TemplateReport, TemplateSummary } from "../web/types";
 
 // Payload shapes shared by the Model and the Messages that deliver them.
@@ -102,7 +102,7 @@ export const Model = Schema.Struct({
   /** The operating system's scheme, which the "auto" theme follows. */
   systemPrefersDark: Schema.Boolean,
   themeSaveFailed: Schema.Boolean,
-  style: FoldcnStyle,
+  style: StylePreset,
   styleSaveFailed: Schema.Boolean,
   styleLoadFailed: Schema.Boolean,
   font: Font,

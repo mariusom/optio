@@ -5,7 +5,7 @@ import { choiceRows, groupedList, notice, page, row } from "@/components/app";
 import { button } from "@/components/ui/button";
 import { Message } from "../../../messages";
 import type { Accent, ControlSize, Font, IconLibrary, Look, Theme } from "../../theme";
-import type { FoldcnStyle } from "../../style";
+import type { StylePreset } from "../../style";
 import { hrefFor } from "../../routes";
 import { backupSection, resetStorageSheet } from "./backupView";
 import {
@@ -17,7 +17,7 @@ import {
   themeControl,
 } from "./appearance";
 
-const STYLES: ReadonlyArray<{ value: FoldcnStyle; label: string }> = [
+const STYLES: ReadonlyArray<{ value: StylePreset; label: string }> = [
   { value: "nova", label: "Nova" },
   { value: "vega", label: "Vega" },
   { value: "maia", label: "Maia" },
@@ -123,7 +123,7 @@ const privacy = (h: H<Message>) =>
 
 type SettingsModel = FailureOptions &
   Readonly<{
-    style: FoldcnStyle;
+    style: StylePreset;
     font: Font;
     accent: Accent;
     accentDraft: string | null;

@@ -15,7 +15,7 @@ type SeparatorConfig = Readonly<{
 
 /** Styled separator on the @effect/ui-kit Separator view function (role,
  *  aria-orientation, data-orientation); `data-horizontal`/`data-vertical`
- *  key the Foldcn classes. */
+ *  key the preset classes. */
 export const separator = <M>(config: SeparatorConfig, h: H<M>): Ui => {
   const orientation = config.orientation ?? "horizontal";
   return Separator(h, { props: { orientation } })

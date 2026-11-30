@@ -15,7 +15,7 @@ import { sessionDetailPage } from "./features/history/sessionDetailView";
 import { startView } from "./features/session/startView";
 import { settingsPage } from "./features/settings/view";
 import { infoPage } from "./features/settings/infoView";
-import { foldcnStyles, setCurrentStyle } from "./style";
+import { stylePresets, setCurrentStyle } from "./style";
 import { setCurrentIconLibrary } from "../lib/iconPreference";
 import {
   changeAccent,
@@ -144,7 +144,7 @@ afterEach(async () => {
   setCurrentIconLibrary("lucide");
   localStorage.removeItem("optio-icon-library");
   document.documentElement.removeAttribute("data-icon-library");
-  localStorage.removeItem("optio-foldcn-style");
+  localStorage.removeItem("optio-style");
   localStorage.removeItem("optio-font");
   localStorage.removeItem("optio-accent");
   document.documentElement.removeAttribute("data-font");
@@ -251,7 +251,7 @@ describe("persistent presentation regressions", () => {
     },
   );
 
-  it.each(foldcnStyles)("keeps history separators stable in %s", async (style) => {
+  it.each(stylePresets)("keeps history separators stable in %s", async (style) => {
     await setCurrentStyle(style);
     await mount((model, h) =>
       sessionDetailPage(
@@ -283,7 +283,7 @@ describe("persistent presentation regressions", () => {
     expect(getComputedStyle(task).outlineOffset).toBe("-3px");
   });
 
-  it.each(foldcnStyles)("keeps 44px table row actions inside their row in %s", async (style) => {
+  it.each(stylePresets)("keeps 44px table row actions inside their row in %s", async (style) => {
     await setCurrentStyle(style);
     await mount((model, h) =>
       h.div.children(
@@ -303,7 +303,7 @@ describe("persistent presentation regressions", () => {
     }
   });
 
-  it.each(foldcnStyles)("uses %s Card and Item styling in template groups", async (style) => {
+  it.each(stylePresets)("uses %s Card and Item styling in template groups", async (style) => {
     await setCurrentStyle(style);
     await mount((model, h) =>
       h.div.children(
@@ -328,7 +328,7 @@ describe("persistent presentation regressions", () => {
     ).toBe(itemPadding);
   });
 
-  it.each(foldcnStyles)(
+  it.each(stylePresets)(
     "keeps unboxed question fields free of %s card decoration",
     async (style) => {
       await setCurrentStyle(style);
@@ -718,7 +718,7 @@ describe("persistent presentation regressions", () => {
     expect(hit?.closest('[data-slot="sheet"]')).not.toBeNull();
   });
 
-  it.each(foldcnStyles)("fills question move action cells in %s", async (style) => {
+  it.each(stylePresets)("fills question move action cells in %s", async (style) => {
     await setCurrentStyle(style);
     await mount((model, h) => templateEditorPage({ ...model, editor: editor(2, 2) }, h));
     const down = page.getByRole("button", { name: "Move Outcome down" });
@@ -757,12 +757,12 @@ describe("persistent presentation regressions", () => {
       .toHaveAttribute("aria-checked", "true");
     const renderedClasses = new Set<string>();
     const choiceClasses = new Set<string>();
-    for (const style of foldcnStyles) {
+    for (const style of stylePresets) {
       const label = style[0]!.toUpperCase() + style.slice(1);
       const option = choices.getByRole("radio", { name: label, exact: true });
       await option.click();
       await expect.element(option).toHaveAttribute("aria-checked", "true");
-      await expect.poll(() => localStorage.getItem("optio-foldcn-style")).toBe(style);
+      await expect.poll(() => localStorage.getItem("optio-style")).toBe(style);
       const sample = page.getByRole("button", { name: "Style sample" }).element();
       renderedClasses.add(sample.className);
       expect(sample.getBoundingClientRect().height).toBeGreaterThanOrEqual(44);

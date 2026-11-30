@@ -50,6 +50,14 @@ export const editorLoadHandlers = (model: Model): EditorLoadHandlers => ({
         commands: [NavigateInternal.make({ url: hrefFor(TemplatesTab()) })],
       };
     }
+    // A read started for an earlier template can arrive after the route moved on.
+    // A new-template draft is never replaced by a stored template.
+    if (
+      model.showCreate ||
+      model.route._tag !== "TemplateEditor" ||
+      model.route.templateId !== template.id
+    )
+      return { model };
     if (model.editor !== null && model.editor.id === template.id) {
       const sorted = Array.sort(template.fields, bySortOrder);
       const dense = renumberFields(sorted as ReadonlyArray<FieldDef>);

@@ -26,7 +26,7 @@ import { streamAt } from "../../../app/testSubscriptions";
 
 vi.mock("../../../store/client", () => ({ getStore: vi.fn() }));
 
-const templateEditorModel = () => init("#/templates/missing").model;
+const templateEditorModel = () => init("#/templates/t1").model;
 
 const openField = () => {
   const existing = field({ id: "f1", name: "Activity", sortOrder: 0 });
