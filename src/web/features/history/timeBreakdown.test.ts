@@ -1,4 +1,5 @@
-import { describe, expect, it } from "vite-plus/test";
+import { Schema } from "effect";
+import { describe, expect, it } from "@effect/vitest";
 
 import { formatShare, timeBreakdown, wholePercents } from "./timeBreakdown";
 
@@ -151,4 +152,91 @@ describe("wholePercents", () => {
     const [question] = timeBreakdown(tasks);
     expect(question!.segments.reduce((sum, segment) => sum + segment.percent, 0)).toBe(100);
   });
+});
+
+// ── Properties ──────────────────────────────────────────────────────────────
+
+const questionTypes = { Activity: "radio", "Value added": "boolean", Notes: "textInput" } as const;
+
+const GeneratedTask = Schema.Struct({
+  durationMs: Schema.Int.check(Schema.isBetween({ minimum: 0, maximum: 10_000_000 })),
+  timed: Schema.Boolean,
+  answers: Schema.Array(
+    Schema.Struct({
+      question: Schema.Literals(["Activity", "Value added", "Notes"]),
+      value: Schema.Literals(["", "  ", "Walk", "Wait", "Setup", "true", "false"]),
+    }),
+  ),
+});
+
+const toTask = (generated: typeof GeneratedTask.Type) =>
+  task(
+    generated.durationMs,
+    generated.answers.map(({ question, value }) =>
+      section(question, questionTypes[question], value),
+    ),
+    generated.timed ? 0 : null,
+  );
+
+describe("timeBreakdown properties", () => {
+  it.prop(
+    "accounts for each question's time exactly once, in segments totalling 100%",
+    { tasks: Schema.Array(GeneratedTask) },
+    ({ tasks }) => {
+      const breakdown = timeBreakdown(tasks.map(toTask));
+      // Every choice question answered at least once in a timed task, by
+      // occurrence, with time to show; derived without the implementation.
+      const expectedKeys = new Set<string>();
+      const totals = new Map<string, number>();
+      for (const t of tasks.filter((candidate) => candidate.timed)) {
+        const seen = new Map<string, number>();
+        for (const { question, value } of t.answers) {
+          const occurrence = seen.get(question) ?? 0;
+          seen.set(question, occurrence + 1);
+          if (question === "Notes") continue;
+          const key = `${question}#${occurrence}`;
+          totals.set(key, (totals.get(key) ?? 0) + t.durationMs);
+          if (value.trim() !== "") expectedKeys.add(key);
+        }
+      }
+      expect(new Set(breakdown.map((question) => question.key))).toEqual(
+        new Set([...expectedKeys].filter((key) => totals.get(key)! > 0)),
+      );
+      for (const question of breakdown) {
+        // Expected total, computed without the implementation: every timed task
+        // that has this occurrence of the question contributes its duration.
+        const [name, occurrence] = question.key.split("#") as [string, string];
+        const expectedMs = tasks
+          .filter((t) => t.timed)
+          .filter((t) => t.answers.filter((a) => a.question === name).length > Number(occurrence))
+          .reduce((total, t) => total + t.durationMs, 0);
+        expect(question.totalMs).toBe(expectedMs);
+        expect(question.segments.reduce((total, s) => total + s.durationMs, 0)).toBe(expectedMs);
+        expect(question.segments.reduce((total, s) => total + s.percent, 0)).toBe(100);
+      }
+      // Typed answers never get a breakdown.
+      expect(breakdown.some((question) => question.question === "Notes")).toBe(false);
+    },
+  );
+
+  it.prop(
+    "rounds to whole percents that total 100 and stay within one point of the exact share",
+    {
+      shares: Schema.Array(
+        Schema.Int.check(Schema.isBetween({ minimum: 0, maximum: 1_000_000 })),
+      ).check(Schema.isMinLength(1)),
+    },
+    ({ shares }) => {
+      const total = shares.reduce((sum, share) => sum + share, 0);
+      const percents = wholePercents(shares);
+      if (total === 0) {
+        expect(percents.every((percent) => percent === 0)).toBe(true);
+        return;
+      }
+      expect(percents.reduce((sum, percent) => sum + percent, 0)).toBe(100);
+      percents.forEach((percent, index) => {
+        expect(Math.abs(percent - (shares[index]! / total) * 100)).toBeLessThan(1);
+      });
+    },
+  );
 });

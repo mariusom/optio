@@ -1,7 +1,8 @@
 import { Option } from "effect";
-import { describe, expect, it } from "vite-plus/test";
+import { describe, expect, it } from "@effect/vitest";
 
 import {
+  BackupFileSchema,
   backupFilename,
   backupProblem,
   decodeBackup,
@@ -229,4 +230,18 @@ describe("planRestore with a stuck live session", () => {
     });
     expect(again.sessions).toEqual([]);
   });
+});
+
+describe("backup properties", () => {
+  // Compared as written text: JSON writes -0 as 0, which `toEqual` tells apart.
+  it.prop(
+    "restores every file it writes, losing nothing",
+    { written: BackupFileSchema },
+    ({ written }) => {
+      const text = encodeBackup(written);
+      const restored = decodeBackup(text);
+      expect(Option.isSome(restored)).toBe(true);
+      expect(encodeBackup(Option.getOrThrow(restored))).toBe(text);
+    },
+  );
 });

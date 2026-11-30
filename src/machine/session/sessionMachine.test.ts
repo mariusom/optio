@@ -1,5 +1,7 @@
+import { Schema } from "effect";
 import { describe, expect, it } from "@effect/vitest";
 
+import { isTaskEditable } from "../../web/features/session/runner";
 import {
   nextFocusForField,
   planSession,
@@ -779,4 +781,93 @@ describe("sessionMachine field writes", () => {
     expect(typed.emissions).toEqual([]);
     expect(typed.runner!.fieldWrites.pending).toEqual([]);
   });
+});
+
+// ── Model-based property ───────────────────────────────────────────────────
+
+const [openTask, finishedTask] = data().tasks as [RunnerData["tasks"][0], RunnerData["tasks"][0]];
+
+/** Events a session can receive, in any order, including stale and repeated ones. */
+const eventPool: ReadonlyArray<SessionEvent> = [
+  { _tag: "DataSynced", data: data() },
+  {
+    _tag: "DataSynced",
+    data: data({ tasks: [{ ...openTask, endDate: 1_700_000_000_900 }, finishedTask] }),
+  },
+  {
+    _tag: "DataSynced",
+    data: data({ tasks: [openTask, { ...finishedTask, isBeingEdited: true }] }),
+  },
+  { _tag: "DataSynced", data: data({ sessionId: "sess-2" }) },
+  { _tag: "DataSynced", data: null },
+  { _tag: "FieldChanged", taskFieldId: "f-activity", value: "Typing more" },
+  { _tag: "FieldChanged", taskFieldId: "f-activity", value: "" },
+  { _tag: "FieldChanged", taskFieldId: "f-category", value: "A" },
+  { _tag: "FieldChanged", taskFieldId: "f-note", value: "New note" },
+  { _tag: "CounterAdjusted", taskFieldId: "f-activity", delta: 1 },
+  { _tag: "SectionFocused", fieldId: "f-category" },
+  { _tag: "SectionFocused", fieldId: null },
+  { _tag: "RecordRequested" },
+  { _tag: "TaskSelected", taskId: "task-1" },
+  { _tag: "TaskSelected", taskId: "task-2" },
+  { _tag: "TaskSelected", taskId: "missing" },
+  { _tag: "TaskListToggled" },
+  { _tag: "EndRequested" },
+  { _tag: "EndCancelled" },
+  { _tag: "EndConfirmed" },
+  { _tag: "EditCancelled" },
+  { _tag: "EditSaved" },
+  { _tag: "RecordAcked", taskId: "task-1", fresh: true },
+  { _tag: "EditAcked", savedTaskId: null },
+  { _tag: "EditAcked", savedTaskId: "task-2" },
+  { _tag: "EndAcked" },
+  { _tag: "FlushRequested" },
+];
+
+/** Commands only the collecting phase may issue. */
+const collectingOnly = new Set([
+  "CommitCounterAdjustment",
+  "CommitRecord",
+  "CommitSelectTask",
+  "CommitCancelEdit",
+  "CommitSaveEdit",
+]);
+
+describe("sessionMachine properties", () => {
+  it.prop(
+    "keeps its rules for any sequence of events",
+    {
+      steps: Schema.Array(
+        Schema.Int.check(Schema.isBetween({ minimum: 0, maximum: eventPool.length - 1 })),
+      ),
+    },
+    ({ steps }) => {
+      let runner: RunnerState | null = null;
+      for (const step of steps) {
+        const event = eventPool[step]!;
+        const before: RunnerState | null = runner;
+        const result = planSession({ runner: before, now: 1_700_000_001_000 }, event);
+        const tags = result.emissions.map((emission) => emission._tag);
+
+        // Idle has nothing to write.
+        if (before === null) expect(tags).toEqual([]);
+        // While the end is being confirmed, only answers and the end itself are written.
+        if (before?.showEndConfirm === true)
+          expect(tags.filter((tag) => collectingOnly.has(tag))).toEqual([]);
+        // Answers are only ever written to a task that accepts them.
+        for (const emission of result.emissions) {
+          if (emission._tag !== "CommitFieldValues") continue;
+          for (const { taskFieldId } of emission.writes) {
+            const owner = before?.tasks.find((t) => t.sections.some((s) => s.id === taskFieldId));
+            expect(owner !== undefined && isTaskEditable(owner)).toBe(true);
+          }
+        }
+        // At most one task is edited at a time.
+        expect(result.runner?.tasks.filter((t) => t.isBeingEdited).length ?? 0).toBeLessThan(2);
+        runner = result.runner;
+      }
+    },
+    // Long sequences: some rules only break after a particular five-step sequence.
+    { arbitrary: { runs: 500, size: 100 } },
+  );
 });

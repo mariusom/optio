@@ -6,7 +6,7 @@ import { FieldDef } from "../domain/fields";
 // The backup file: every template and every finished session, as JSON.
 // Restoring adds only what is missing (see `v3.BackupRestored`).
 
-const BackupFileSchema = Schema.Struct({
+export const BackupFileSchema = Schema.Struct({
   format: Schema.Literal("optio-backup"),
   version: Schema.Literal(1),
   exportedAt: Schema.DateFromMillis,
