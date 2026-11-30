@@ -39,7 +39,11 @@ type HistoryHandlers = Pick<
 >;
 export const historyHandlers = (model: Model): HistoryHandlers => ({
   GotHistory: ({ history }) => ({ model: { ...model, history: AsyncData.succeed(history) } }),
-  GotHistoryDetail: ({ detail }) => {
+  GotHistoryDetail: ({ sessionId, detail }) => {
+    // A read started for an earlier session can arrive after the route moved on,
+    // including a late "not found" for a session the user already left.
+    if (model.route._tag !== "SessionDetail" || model.route.sessionId !== sessionId)
+      return { model };
     if (detail === null)
       return {
         model: {
@@ -49,14 +53,8 @@ export const historyHandlers = (model: Model): HistoryHandlers => ({
           showEditHistoryName: false,
           editHistoryNameInput: "",
         },
-        commands:
-          model.route._tag === "SessionDetail"
-            ? [NavigateInternal.make({ url: hrefFor(HistoryTab()) })]
-            : [],
+        commands: [NavigateInternal.make({ url: hrefFor(HistoryTab()) })],
       };
-    // A read started for an earlier session can arrive after the route moved on.
-    if (model.route._tag !== "SessionDetail" || model.route.sessionId !== detail.id)
-      return { model };
     return {
       model: {
         ...model,

@@ -32,7 +32,7 @@ export const historyDetailStream = (sessionId: string): Stream.Stream<Message> =
   storeStream(Message.StoreUnavailable(), ({ store, queries }, emit) => [
     store.subscribe(queries.archiveRows(sessionId), ({ session, records, sections }) => {
       if (session === null || session.endedAt === null) {
-        emit(Message.GotHistoryDetail({ detail: null }));
+        emit(Message.GotHistoryDetail({ sessionId, detail: null }));
         return;
       }
       const sectionsByRecord = groupSectionsByRecord(sections);
@@ -46,6 +46,7 @@ export const historyDetailStream = (sessionId: string): Stream.Stream<Message> =
       }));
       emit(
         Message.GotHistoryDetail({
+          sessionId,
           detail: {
             id: session.id,
             sessionName: session.sessionName,
