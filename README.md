@@ -14,8 +14,9 @@ a ward round or a laptop at your desk.
 
 ### [Open Optio →](https://mariusom.github.io/optio/)
 
-No account, no install, no server. Add it to your home screen and it works
-offline after the first visit.
+No account, installation or server required. Optio works offline after the
+first visit. If you plan to use it from Safari’s Home Screen or Dock,
+[install it before recording](#using-optio-as-an-installed-web-app).
 
 ## How it works
 
@@ -50,6 +51,21 @@ CSV.
 This is a pre-release. The current storage revision starts fresh; earlier
 pre-release studies are not migrated, so export anything you want to keep from
 an old build before updating.
+
+### Using Optio as an installed web app
+
+On iPhone and iPad, add Optio to the Home Screen. On Mac, use Safari’s
+**Add to Dock**. The installed app has separate storage from the Safari tab,
+so studies you already recorded won’t appear automatically.
+
+To transfer your studies:
+
+1. **In Safari**, finish any running study. Go to **Settings → Backup** and
+   select **Download backup**. A normal backup only includes finished studies.
+2. Open the installed Optio app. Go to **Settings → Backup**, select
+   **Restore from backup**, and choose the file you downloaded.
+3. Check that your studies appear in the installed app before clearing any
+   Safari website data. Keep the backup file.
 
 ## Contributing
 
