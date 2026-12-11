@@ -195,6 +195,7 @@ export const Message = UiSchema.TaggedEnum({
   SucceededEndSession: {},
   ClickedSelectTask: { taskId: Schema.String },
   ToggledTaskList: {},
+  ClickedMissingAnswer: { sectionId: Schema.String },
   FocusedSection: { fieldId: Schema.Union([Schema.Null, Schema.String]) },
   ClickedCancelEdit: {},
   ClickedSaveEdit: {},

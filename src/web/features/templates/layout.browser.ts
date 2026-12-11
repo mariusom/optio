@@ -191,11 +191,14 @@ describe("template list layout", () => {
 
   it("filters rows by search and counts the matches", async () => {
     await mount(list, { width: 1280 });
-    await page.getByRole("searchbox", { name: "Search templates" }).fill("template 2");
+    await page.getByRole("searchbox", { name: "Search templates" }).fill(" template 2 ");
     await expect.poll(visibleOrder).toEqual(["Template 2"]);
     await expect.element(page.getByText("1 of 3 templates")).toBeVisible();
     await page.getByRole("searchbox", { name: "Search templates" }).fill("nothing like it");
     await expect.element(page.getByText("No templates match your search.")).toBeVisible();
+    await page.getByRole("button", { name: "Show all templates" }).click();
+    await expect.poll(visibleOrder).toEqual(["Template 1", "Template 2", "Template 3"]);
+    await expect.element(page.getByRole("searchbox")).toHaveValue("");
   });
 
   it("hides the count columns on phones without scrolling sideways", async () => {

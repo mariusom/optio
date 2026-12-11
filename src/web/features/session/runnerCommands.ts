@@ -1,6 +1,7 @@
 import { Array, DateTime, Effect, Option, Schema } from "effect";
-import { Command } from "@effect/ui";
+import { Command, Component } from "@effect/ui";
 
+import { afterCommit } from "../../../lib/domEvents";
 import { Message } from "../../../messages";
 import { withStore, type StoreAccess } from "../../../store/access";
 import { fieldRowsToDefs } from "../../fieldRows";
@@ -21,6 +22,23 @@ const isIncomplete = (row: AnswerRow) =>
   !isAnswerComplete({ ...row, isRequired: row.isRequired === 1 });
 
 const failed = (error: string) => Message.FailedRunnerOp({ error });
+
+/** An explicit jump moves keyboard focus too; automatic advance only scrolls. */
+export const FocusAnswer = Command.make(
+  "FocusAnswer",
+  { args: { sectionId: Schema.String } },
+  ({ sectionId }) =>
+    Effect.map(afterCommit, () => {
+      const section = document.getElementById(sectionId);
+      if (section === null) return Component.noop;
+      const answer = section.querySelector<HTMLElement>('input, textarea, [role="checkbox"]');
+      if (answer !== null) {
+        answer.focus({ preventScroll: true });
+        section.scrollIntoView({ block: "start", behavior: "instant" });
+      }
+      return Component.noop;
+    }),
+);
 
 /**
  * Runner writes run one at a time in dispatch order. Commands start in the

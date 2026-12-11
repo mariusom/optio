@@ -3,7 +3,9 @@ import type { H } from "@/lib/view";
 
 import {
   FileText,
+  Pencil,
   Play,
+  Timer,
   X,
   groupedList,
   hint,
@@ -17,14 +19,15 @@ import {
 } from "@/components/app";
 import { button, buttonClass } from "@/components/ui/button";
 import { nativeSelect } from "@/components/ui/native-select";
-import { inlineFieldClass, inputClass, inputLabelClass } from "@/components/ui/input";
+import { inputClass, inputLabelClass } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
 import { Message } from "../../../messages";
 import { formatDurationHm, formatTimeOnly } from "../../format";
 import { hrefFor } from "../../routes";
 import type { TemplateSummary } from "../../types";
 import type { ActiveSession } from "./startHelpers";
-import { displaySessionName, isTemplateMissing } from "./startHelpers";
+import { displaySessionName, isTemplateMissing, resolveSelectedTemplate } from "./startHelpers";
+import { questionSummaryLine } from "../templates/naming";
 
 // ── Resume an interrupted session ─────────────────────────────────────────
 
@@ -55,7 +58,7 @@ const resumeView = (
         row(
           {
             title: name,
-            subtitle: active.templateName,
+            subtitle: name === active.templateName ? undefined : active.templateName,
             trailing: statusPill(
               { tone: missing ? "warning" : "success" },
               [
@@ -147,34 +150,55 @@ const byName = Order.mapInput(
 
 const templatePicker = (
   templates: ReadonlyArray<TemplateSummary>,
-  selectedId: string | null,
+  selected: TemplateSummary | null,
   h: H<Message>,
 ) => {
   const sorted = Array.sort(templates, byName);
-  return nativeSelect(
-    {
-      id: "study-template",
-      label: "Study template",
-      wrapperClass: "[&>[data-slot=native-select-wrapper]]:w-full",
-      value: selectedId ?? "",
-      onChange: (id) => Message.SelectedTemplate({ id }),
-      options: [
-        ...(selectedId === null
-          ? [h.option.attr("value", "").disabled(true).children("Choose a template")]
-          : []),
-        // The default template is preselected; a suffix would truncate on phones.
-        ...Array.map(sorted, (template) =>
-          h.option.attr("value", template.id).children(template.name),
-        ),
-      ],
-    },
-    h,
+  return h.div.class("flex flex-col gap-1").children(
+    nativeSelect(
+      {
+        id: "study-template",
+        label: "Study template",
+        wrapperClass: "grid-cols-1 gap-y-2 [&>[data-slot=native-select-wrapper]]:w-full",
+        value: selected?.id ?? "",
+        onChange: (id) => Message.SelectedTemplate({ id }),
+        options: [
+          ...(selected === null
+            ? [h.option.attr("value", "").disabled(true).children("Choose a template")]
+            : []),
+          // The default template is preselected; a suffix would truncate on phones.
+          ...Array.map(sorted, (template) =>
+            h.option.attr("value", template.id).children(template.name),
+          ),
+        ],
+      },
+      h,
+    ),
+    selected === null
+      ? []
+      : [
+          h.div.class("flex items-center justify-between gap-2").children(
+            h.span
+              .attr("aria-live", "polite")
+              .class("text-sm text-muted-foreground")
+              .children(questionSummaryLine(selected.fieldCount, selected.requiredCount)),
+            h.a
+              .class(buttonClass({ variant: "link", className: "px-1" }))
+              .attr("href", hrefFor({ _tag: "TemplateEditor", templateId: selected.id }))
+              .children(icon(h, Pencil, "size-4"), "Edit template"),
+          ),
+        ],
   );
 };
 
 const sessionNameField = (placeholderName: string, value: string, h: H<Message>) =>
-  h.div.class(cn("group/field w-full", inlineFieldClass)).children(
-    h.label.attr("for", "session-name").class(cn(inputLabelClass)).children("Session name"),
+  h.div.class("group/field flex w-full flex-col gap-2").children(
+    h.div
+      .class("flex items-center justify-between")
+      .children(
+        h.label.attr("for", "session-name").class(cn(inputLabelClass)).children("Session name"),
+        h.span.class("text-xs text-muted-foreground").children("Optional"),
+      ),
     h.div.class("relative").children(
       h.input
         .id("session-name")
@@ -182,6 +206,7 @@ const sessionNameField = (placeholderName: string, value: string, h: H<Message>)
         .class(cn(inputClass, "pr-11"))
         .value(value)
         .attr("placeholder", placeholderName)
+        .attr("aria-describedby", "session-name-hint")
         .attr("autocomplete", "off")
         .attr("autocapitalize", "words")
         .attr("enterkeyhint", "go")
@@ -217,18 +242,17 @@ const newSessionView = (
   h: H<Message>,
 ) => {
   const { templates, selectedTemplateId, placeholderName, sessionNameInput } = options;
-  const canStart =
-    selectedTemplateId !== null && Array.some(templates, (t) => t.id === selectedTemplateId);
+  const selected = resolveSelectedTemplate(templates, selectedTemplateId);
   return h.div.class("flex flex-col gap-6").children(
     groupedList(
       {
         header: "New session",
-        footer: `Leave the name empty to call it “${placeholderName}”.`,
+        footer: h.span.id("session-name-hint").children("Leave blank to use the suggested name."),
         surface: "plain",
         className: "gap-4 divide-y-0",
       },
       [
-        templatePicker(templates, selectedTemplateId, h),
+        templatePicker(templates, selected, h),
         sessionNameField(placeholderName, sessionNameInput, h),
       ],
       h,
@@ -238,14 +262,23 @@ const newSessionView = (
         {
           size: "lg",
           className: "w-full",
-          isDisabled: !canStart,
+          isDisabled: selected === null,
           onClick: Message.ClickedStartSession(),
           attrs: { "aria-label": "Start Session" },
         },
         [icon(h, Play, "size-4 fill-current"), "Start session"],
         h,
       ),
-      canStart ? [] : [hint("Choose a template to start.", h)],
+      selected === null
+        ? [hint("Choose a template to start.", h)]
+        : [
+            h.p
+              .class("flex items-center justify-center gap-2 text-sm text-muted-foreground")
+              .children(
+                icon(h, Timer, "size-4 shrink-0"),
+                "Task timing starts with your first answer.",
+              ),
+          ],
     ),
   );
 };

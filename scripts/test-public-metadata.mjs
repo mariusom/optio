@@ -156,7 +156,22 @@ try {
   );
   const appContext = await browser.newContext();
   const app = await appContext.newPage();
+  const violations = [];
+  app.on("console", (message) => {
+    if (message.text().includes("Content Security Policy")) violations.push(message.text());
+  });
   await app.goto(base);
+  if (server) {
+    assert.deepEqual(violations, [], "the initial theme and app scripts must be allowed");
+    const blocked = await app.evaluate(() => {
+      const script = document.createElement("script");
+      script.textContent = "document.documentElement.dataset.inlineRan = 'yes'";
+      document.head.append(script);
+      script.remove();
+      return document.documentElement.dataset.inlineRan === undefined;
+    });
+    assert.ok(blocked, "production must block unapproved inline scripts");
+  }
   await app.evaluate(async () => {
     await navigator.serviceWorker.ready;
     if (!navigator.serviceWorker.controller) {

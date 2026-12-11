@@ -1,4 +1,4 @@
-import { Array, Number, Option, pipe, Schema } from "effect";
+import { Array, Number, Option, Order, pipe, Schema } from "effect";
 import { isScalarAnswerValid } from "../../fields";
 
 // Shared runner contracts and pure task/section/session semantics.
@@ -81,6 +81,11 @@ export const RunnerStateSchema = Schema.Struct({
 export type RunnerState = typeof RunnerStateSchema.Type;
 
 // ── Section helpers ───────────────────────────────────────────────────────
+
+export const bySortOrder = Order.mapInput(
+  Order.Number,
+  (section: RunnerSection) => section.sortOrder,
+);
 
 /** A valid answer, and not empty when the question is required. */
 export const isAnswerComplete = (answer: {

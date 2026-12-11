@@ -44,11 +44,11 @@ export const backupSection = (model: BackupModel, h: H<Message>): Ui =>
     {
       header: "Backup",
       footer:
-        "A backup file holds every template and finished session. Restoring adds what's missing and never changes or deletes what's already here.",
+        "Includes all templates and finished sessions. Restoring adds missing studies without replacing existing ones.",
     },
     [
       h.div.class("flex flex-col gap-3 p-4").children(
-        h.div.class("flex flex-col gap-2 sm:flex-row").children(
+        h.div.class("flex flex-wrap gap-2").children(
           button(
             {
               variant: "outline",
@@ -60,16 +60,6 @@ export const backupSection = (model: BackupModel, h: H<Message>): Ui =>
             h,
           ),
           restoreControl(model.backupBusy, h),
-        ),
-        button(
-          {
-            variant: "ghost",
-            className: "w-full justify-start text-destructive sm:w-auto",
-            isDisabled: model.backupBusy,
-            onClick: Message.ClickedResetStorage(),
-          },
-          "Reset storage in this browser",
-          h,
         ),
         model.backupNotice === null
           ? []

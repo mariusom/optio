@@ -171,12 +171,14 @@ const rootHeader = (model: Model, h: H<Message>): Ui | null => {
               templatesOf(model).length > 0
                 ? button(
                     {
-                      size: "icon-lg",
-                      className: "size-11 rounded-full",
+                      className: "rounded-full max-sm:size-11 max-sm:p-0",
                       onClick: Message.ClickedNewTemplate(),
                       attrs: { "aria-label": "New template" },
                     },
-                    icon(h, Plus, "size-5"),
+                    [
+                      icon(h, Plus, "size-5"),
+                      h.span.class("hidden sm:inline").children("New template"),
+                    ],
                     h,
                   )
                 : undefined,
@@ -233,6 +235,7 @@ export const view = (model: Model, h: H<Message>) => {
     .children(
       isRunner ? [] : [sidebar(model.route, h)],
       h.main
+        .key(model.showCreate ? "create-template" : model.route._tag)
         .class(
           `relative min-h-0 flex-1 overflow-y-auto overscroll-y-contain has-[[data-slot=sheet]]:z-40 has-[[data-slot=sheet]]:overflow-hidden ${
             isRunner ? "runner-main" : "md:pl-[4.5rem] xl:pl-60"

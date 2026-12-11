@@ -58,9 +58,18 @@ export const lookRows = (look: Look, h: H<Message>) =>
       footer: "Changes colours, surfaces and headings. Your layout and data stay the same.",
       choices: Array.map(LOOKS, (option) => ({
         label: h.span
-          .class("flex items-center gap-3")
-          .children(swatch(option.value, h, "h-8 w-12"), option.label),
-        subtitle: option.description,
+          .class("flex items-center gap-3 whitespace-normal")
+          .children(
+            swatch(option.value, h, "h-8 w-12"),
+            h.span
+              .class("flex min-w-0 flex-col gap-0.5")
+              .children(
+                option.label,
+                h.span
+                  .class("text-xs font-normal text-muted-foreground")
+                  .children(option.description),
+              ),
+          ),
         selected: look === option.value,
         onSelect: Message.SelectedLook({ look: option.value }),
       })),
@@ -112,7 +121,7 @@ export const controlSizeRow = (controlSize: ControlSize, h: H<Message>) =>
                 Message.SelectedControlSize({ controlSize: isChecked ? "large" : "standard" }),
               label: "Larger controls",
               description:
-                "Bigger text, answers and main buttons for gloves or a moving vehicle. Answers stack on phones.",
+                "Enlarge text and buttons. On phones, answer choices stack in one column.",
               wrapperClass: "flex-row-reverse justify-between gap-4",
             },
             h,

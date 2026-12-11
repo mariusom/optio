@@ -32,6 +32,17 @@ main,
   -webkit-overflow-scrolling: touch;
 }
 
+/* Keep keyboard navigation clear of the pinned header and floating tabs. */
+.app-shell main:not(.runner-main) {
+  scroll-padding-top: calc(5.5rem + env(safe-area-inset-top));
+}
+
+@media (width < 48rem) {
+  .browse-workspace main {
+    scroll-padding-bottom: calc(6rem + env(safe-area-inset-bottom));
+  }
+}
+
 /* Phones never zoom into a 16px field. */
 @media (max-width: 767px) {
   .app-shell :is(input, select, textarea) {

@@ -157,6 +157,21 @@ describe("runner dead links", () => {
     ]);
   });
 
+  it("redirects once regardless of whether the archive or the end command arrives first", () => {
+    const model = makeModel(makeRunner({ sessionId: "s1" }));
+    const archive = Message.GotRunnerData({ data: null });
+    const end = Message.SucceededEndSession();
+    for (const [first, second] of [
+      [archive, end],
+      [end, archive],
+    ] as const) {
+      const a = update(model, first);
+      const b = update(a.model, second);
+      const commands = [...(a.commands ?? []), ...(b.commands ?? [])];
+      expect(commands.filter((command) => command.name === "NavigateInternal")).toHaveLength(1);
+    }
+  });
+
   it("does not redirect on null data outside a runner route", () => {
     const model = { ...makeModel(makeRunner({ sessionId: "s1" })), route: StartTab() };
     const synced = update(model, Message.GotRunnerData({ data: null }));

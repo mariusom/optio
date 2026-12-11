@@ -3,6 +3,7 @@ import { DiscardLiveSession, StartSession } from "../web/features/session/startC
 import { resolveSelectedTemplate } from "../web/features/session/startHelpers";
 import { hrefFor, SessionRunner } from "../web/routes";
 import { currentTask } from "../web/features/session/runner";
+import { FocusAnswer } from "../web/features/session/runnerCommands";
 import { GeneratePlaceholderName, NavigateInternal, applyPlan } from "./commands";
 import type { MessageHandlers, UpdateResult } from "../messages";
 import * as AsyncData from "@/lib/asyncData";
@@ -42,6 +43,7 @@ type SessionHandlers = Pick<
   | "SucceededEndSession"
   | "ClickedSelectTask"
   | "ToggledTaskList"
+  | "ClickedMissingAnswer"
   | "FocusedSection"
   | "ClickedCancelEdit"
   | "ClickedSaveEdit"
@@ -132,8 +134,8 @@ export const sessionHandlers = (model: Model): SessionHandlers => ({
 
   GotRunnerData: ({ data }) => {
     const planned = applyPlan(model, { _tag: "DataSynced", data });
-    // Dead link / store reset mid-session: the runner route has no live
-    // session — bounce to Start instead of an infinite "Loading session…".
+    // Only the route subscription redirects on end, reset or a dead link.
+    // A second redirect from the end command could override the next tab.
     if (data === null && model.route._tag === "SessionRunner" && planned.model.runner === null) {
       return {
         model: planned.model,
@@ -171,15 +173,12 @@ export const sessionHandlers = (model: Model): SessionHandlers => ({
     const planned = applyPlan(model, { _tag: "EndAcked" });
     return {
       model: planned.model,
-      commands: [
-        ...(planned.commands ?? []),
-        GeneratePlaceholderName.make({}),
-        NavigateInternal.make({ url: "#/start" }),
-      ],
+      commands: [...(planned.commands ?? []), GeneratePlaceholderName.make({})],
     };
   },
   ClickedSelectTask: ({ taskId }) => applyPlan(model, { _tag: "TaskSelected", taskId }),
   ToggledTaskList: () => applyPlan(model, { _tag: "TaskListToggled" }),
+  ClickedMissingAnswer: ({ sectionId }) => ({ model, commands: [FocusAnswer.make({ sectionId })] }),
   FocusedSection: ({ fieldId }) => applyPlan(model, { _tag: "SectionFocused", fieldId }),
   ClickedCancelEdit: () => applyPlan(model, { _tag: "EditCancelled" }),
   ClickedSaveEdit: () => applyPlan(model, { _tag: "EditSaved" }),

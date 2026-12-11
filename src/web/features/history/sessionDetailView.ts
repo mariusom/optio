@@ -124,6 +124,14 @@ const loadingDetailPage = (model: SessionDetailModel, h: H<Message>, backHref: s
     ),
   );
 
+const metric = (label: string, value: string, h: H<Message>) =>
+  h.div
+    .class("flex min-w-0 flex-col gap-1 not-first:border-l not-first:border-border not-first:pl-4")
+    .children(
+      h.span.class("text-xs text-muted-foreground").children(label),
+      h.span.class("text-xl font-semibold tabular break-words").children(value),
+    );
+
 export const sessionDetailPage = (model: SessionDetailModel, h: H<Message>) => {
   const detail = model.selectedHistorySession;
   const backHref = hrefFor({ _tag: "HistoryTab" });
@@ -193,6 +201,12 @@ export const sessionDetailPage = (model: SessionDetailModel, h: H<Message>) => {
         groupedList(
           { header: "Summary" },
           [
+            h.div
+              .class("grid grid-cols-2 gap-3 bg-muted/40 px-4 py-3")
+              .children(
+                metric("Duration", duration ?? "In progress", h),
+                metric("Recorded", taskCountLabel(detail.taskCount), h),
+              ),
             row({ title: "Template", value: detail.templateName }, h),
             row({ title: "Date", value: formatDay(detail.startedAt) }, h),
             row({ title: "Started", value: formatTimeOnly(detail.startedAt) }, h),
@@ -207,8 +221,6 @@ export const sessionDetailPage = (model: SessionDetailModel, h: H<Message>) => {
                     h,
                   ),
                 ]),
-            ...(duration === null ? [] : [row({ title: "Duration", value: duration }, h)]),
-            row({ title: "Tasks", value: taskCountLabel(detail.taskCount) }, h),
           ],
           h,
         ),

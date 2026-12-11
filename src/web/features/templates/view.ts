@@ -58,7 +58,7 @@ const nameCell = (template: TemplateSummary, h: H<Message>) =>
       h.span
         .class("flex max-w-full min-w-0 items-center gap-2")
         .children(
-          h.span.class("truncate").children(template.name),
+          h.span.class("line-clamp-2 min-w-0 break-words").children(template.name),
           template.isDefault ? [statusPill({ tone: "primary" }, ["Default"], h)] : [],
         ),
       h.span

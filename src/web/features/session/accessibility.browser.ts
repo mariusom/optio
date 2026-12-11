@@ -201,6 +201,14 @@ describe.each([390, 820, 1440])("runner keyboard at %ipx", (width) => {
       await userEvent.click(label);
       await expect.element(page.getByRole("textbox", { name, exact: true })).toHaveFocus();
       expect(document.activeElement).toBe(input);
+      await page.getByRole("button", { name: `Next: ${name}` }).click();
+      await expect.element(page.getByRole("textbox", { name, exact: true })).toHaveFocus();
+      expect(changes).toEqual([]);
+      await userEvent.keyboard("Done");
+      await expect.element(page.getByRole("button", { name: "Record task" })).toBeEnabled();
+      await expect
+        .element(page.getByRole("button", { name: `Next: ${name}` }))
+        .not.toBeInTheDocument();
     },
   );
 

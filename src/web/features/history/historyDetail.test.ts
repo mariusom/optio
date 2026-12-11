@@ -303,28 +303,32 @@ describe("history detail regressions", () => {
 
   it("shows seconds for short sessions and hours for long ones in the list", () => {
     const now = new Date(2026, 5, 15, 12, 0, 0).getTime();
-    const rendered = text((h) =>
-      historyPage(
-        {
-          history: [
-            listSession("a", now - 60_000, 6_000),
-            listSession("b", now - 7_200_000, 4_200_000),
-          ],
-          now,
-          pendingHistoryDelete: null,
-          historyActionsFor: null,
-          historyError: null,
-          historyGrid: { query: "", sorting: [{ id: "started", desc: true }], filters: {} },
-        },
-        h,
-      ),
-    );
+    const search = (query: string) =>
+      text((h) =>
+        historyPage(
+          {
+            history: [
+              listSession("Morning", now - 60_000, 6_000),
+              listSession("Evening", now - 7_200_000, 4_200_000),
+            ],
+            now,
+            pendingHistoryDelete: null,
+            historyActionsFor: null,
+            historyError: null,
+            historyGrid: { query, sorting: [{ id: "started", desc: true }], filters: {} },
+          },
+          h,
+        ),
+      );
+    const rendered = search("");
     expect(rendered).toContain("1 task");
     expect(rendered).toContain("6s");
     expect(rendered).toContain("1h 10m");
     expect(rendered).not.toMatch(/\b0m\b/);
-    expect(rendered).toContain("Today, ");
+    expect(rendered).toContain("Today");
     expect(rendered).toContain("2 sessions");
+    expect(rendered).toContain("2 tasks · 1h 10m total");
+    expect(search("Morning")).toContain("1 task · 6s total");
   });
 
   it("renders taskId order even when earlier tasks have no start time", () => {

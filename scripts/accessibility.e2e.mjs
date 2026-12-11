@@ -13,7 +13,6 @@ const tags = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];
 const axePath = createRequire(import.meta.url).resolve("axe-core/axe.min.js");
 
 const audit = async (page, screen) => {
-  await page.addScriptTag({ path: axePath });
   const violations = await page.evaluate(
     async (runOnly) =>
       (await window.axe.run(document, { runOnly: { type: "tag", values: runOnly } })).violations,
@@ -40,6 +39,8 @@ void test("every look passes axe on the main screens", { timeout: 300_000 }, asy
           serviceWorkers: "block",
         });
         context.setDefaultTimeout(15_000);
+        // Install the test runner before navigation; the app disallows inline scripts.
+        await context.addInitScript({ path: axePath });
         await context.addInitScript((value) => localStorage.setItem("optio-look", value), look);
         const page = await context.newPage();
         const label = `${look} ${colorScheme}`;

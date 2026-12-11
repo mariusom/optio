@@ -52,7 +52,7 @@ export const primaryShortcutHint = (h: H<Message>): Ui =>
     .attr("aria-hidden", "true")
     .children(
       Kbd(
-        { className: "border border-current bg-transparent text-primary-foreground" },
+        { className: "border border-current bg-transparent text-inherit" },
         ["Ctrl/⌘ + Enter"],
         h,
       ),

@@ -1,4 +1,4 @@
-import { Array, Order, String } from "effect";
+import { Array, String } from "effect";
 import type { H, Ui } from "@/lib/view";
 
 import { Check, ListX, groupedList, hint, icon, statusPill } from "@/components/app";
@@ -8,7 +8,7 @@ import { textareaClass } from "@/components/ui/textarea";
 import { cn } from "@/lib/utils";
 import { Message } from "../../../messages";
 import { isScalarAnswerValid, toggleCheckboxOption } from "../../fields";
-import type { RunnerSection, RunnerTask } from "./runner";
+import { bySortOrder, type RunnerSection, type RunnerTask } from "./runner";
 
 const selectedChoiceClass =
   "border-primary bg-primary/8 text-primary dark:border-primary dark:bg-primary/15";
@@ -331,8 +331,6 @@ const questionView = (section: RunnerSection, scope: string, h: H<Message>) =>
         h,
       );
 
-const bySortOrder = Order.mapInput(Order.Number, (section: RunnerSection) => section.sortOrder);
-
 export const formSectionsView = (
   task: RunnerTask,
   h: H<Message>,
@@ -340,8 +338,12 @@ export const formSectionsView = (
 ) => {
   const scope = options.scope ?? "mobile";
   const sections = Array.sort(task.sections, bySortOrder);
-  return h.div.class("mx-auto flex w-full max-w-3xl flex-col gap-6 px-safe pt-6 pb-8").children(
-    h.div.class("h-0 w-full scroll-mt-16").id(`${scope}-formTop`),
-    Array.map(sections, (section) => questionView(section, scope, h)),
-  );
+  return h.div
+    .class(
+      "relative mx-auto flex w-full max-w-3xl flex-col gap-6 px-safe pt-6 pb-8 [&>*]:scroll-mt-4",
+    )
+    .children(
+      h.div.class("absolute top-0 h-0 w-px").id(`${scope}-formTop`),
+      Array.map(sections, (section) => questionView(section, scope, h)),
+    );
 };
