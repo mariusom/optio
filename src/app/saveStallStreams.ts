@@ -18,8 +18,10 @@ export const saveStallStream: Stream.Stream<Message> = storeStream<boolean>(
   Stream.changes,
   Stream.switchMap((pending) =>
     pending
-      ? Stream.fromEffect(
-          Effect.sleep(stallAfter).pipe(Effect.as(Message.SaveStalled({ stalled: true }))),
+      ? stallAfter.pipe(
+          Effect.sleep,
+          Effect.as(Message.SaveStalled({ stalled: true })),
+          Stream.fromEffect,
         )
       : Stream.succeed(Message.SaveStalled({ stalled: false })),
   ),

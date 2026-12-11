@@ -36,7 +36,7 @@ const fillClass = (segment: BreakdownSegment): string =>
 const stackedBar = (question: QuestionBreakdown, h: H<Message>): Ui =>
   h.div
     .class("flex h-2.5 w-full gap-0.5 overflow-hidden rounded-sm forced-color-adjust-none")
-    .attr("aria-hidden", String(true))
+    .attr("aria-hidden", "true")
     .children(
       Array.map(question.segments, (segment) =>
         h.span
@@ -55,7 +55,7 @@ const legendItem = (segment: BreakdownSegment, h: H<Message>): Ui =>
         .class(
           `size-2.5 shrink-0 self-center rounded-[2px] forced-color-adjust-none ${fillClass(segment)}`,
         )
-        .attr("aria-hidden", String(true)),
+        .attr("aria-hidden", "true"),
       h.span
         .class(
           `min-w-0 flex-1 break-words ${segment.kind === "answer" ? "text-foreground" : "text-muted-foreground"}`,

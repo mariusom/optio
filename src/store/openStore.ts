@@ -17,7 +17,7 @@ import { storageResetKey } from "./resetFlag";
 import { StoreEvents, eventNames, schema, type StoreEvent } from "./schema";
 import { emptyState, type Query, type StoreState } from "./tables";
 
-export type StorageMode = "persisted" | "in-memory";
+type StorageMode = "persisted" | "in-memory";
 
 /** The open store: synchronous reads of the tables, journaled writes. */
 interface AppStore {

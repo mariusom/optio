@@ -9,5 +9,5 @@ export const spinnerClass = "size-4 animate-spin";
 export const spinner = <M>(config: Readonly<{ className?: string }>, h: H<M>): Ui =>
   h.span
     .attr("data-slot", "spinner")
-    .attr("aria-hidden", String(true))
+    .attr("aria-hidden", "true")
     .children(icon(h, Loader2, cn(spinnerClass, "motion-reduce:animate-none", config.className)));

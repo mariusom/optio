@@ -80,7 +80,7 @@ export const groupedList = <M>(
     className?: string;
     attrs?: Attrs;
     /** Role and attributes for the list element itself (e.g. radiogroup + its name). */
-    role?: string;
+    role?: Html.AriaRole;
     listAttrs?: Attrs;
   }>,
   rows: ReadonlyArray<Ui>,
@@ -107,7 +107,7 @@ export const groupedList = <M>(
       config.footer === undefined ? [] : [sectionFooter(config.footer, h)],
     );
 
-export type RowConfig<M> = Readonly<{
+type RowConfig<M> = Readonly<{
   title: Child;
   subtitle?: Child;
   /** Trailing value text (iOS "detail" label). */
@@ -238,7 +238,7 @@ export const statusPill = <M>(
   return badge({ variant: "secondary", className: cn(tones[tone], config.className) }, children, h);
 };
 
-export type Choice<M> = Readonly<{
+type Choice<M> = Readonly<{
   label: Child;
   selected: boolean;
   onSelect: M;
@@ -286,7 +286,7 @@ export const choiceRows = <M>(
             : "py-3",
           trailing: choice.selected
             ? icon(h, Check, "size-5 shrink-0 text-primary")
-            : h.span.class("block size-5 shrink-0").attr("aria-hidden", String(true)),
+            : h.span.class("block size-5 shrink-0").attr("aria-hidden", "true"),
           attrs: {
             role: "radio",
             "aria-checked": String(choice.selected),

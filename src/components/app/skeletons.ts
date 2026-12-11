@@ -71,7 +71,7 @@ export const skeletonPage = <M>(
       h.p.class("sr-only").attr("role", "status").children(config.label),
       ...Array.map(config.blocks, (item) =>
         h.div
-          .attr("aria-hidden", String(true))
+          .attr("aria-hidden", "true")
           .attr("data-slot", "skeleton-block")
           .children(block(item, h)),
       ),

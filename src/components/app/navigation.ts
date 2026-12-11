@@ -8,9 +8,9 @@ import { Clock, FileText, Play, Settings2, icon } from "./icons";
 
 // ── Tabs ──────────────────────────────────────────────────────────────────
 
-export type TabTag = "StartTab" | "HistoryTab" | "TemplatesTab" | "SettingsTab";
+type TabTag = "StartTab" | "HistoryTab" | "TemplatesTab" | "SettingsTab";
 
-export type TabDef = Readonly<{
+type TabDef = Readonly<{
   tag: TabTag;
   label: string;
   icon: IconNode;
@@ -118,7 +118,7 @@ export const sidebar = <M>(route: Route, h: H<M>): Ui => {
             .class(
               "grid size-9 shrink-0 place-items-center rounded-xl bg-primary text-primary-foreground text-xl font-semibold leading-none",
             )
-            .attr("aria-hidden", String(true))
+            .attr("aria-hidden", "true")
             .children("o"),
           h.span
             .class("sr-only xl:not-sr-only xl:block")
@@ -128,7 +128,7 @@ export const sidebar = <M>(route: Route, h: H<M>): Ui => {
                 .children("optio", h.span.class("sr-only").children(" home")),
               h.span
                 .class("block text-[0.6875rem] text-muted-foreground")
-                .attr("aria-hidden", String(true))
+                .attr("aria-hidden", "true")
                 .children("Time & motion studies"),
             ),
         ),

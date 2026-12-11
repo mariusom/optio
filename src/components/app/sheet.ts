@@ -8,7 +8,7 @@ import { actionGroup, type ActionGroupConfig } from "./actionGroup";
 
 type Child = Ui | string;
 
-export type SheetConfig<M> = Readonly<{
+type SheetConfig<M> = Readonly<{
   /** Unique DOM id of the dialog; its title and description ids derive from it. */
   id: string;
   title: string;
@@ -235,7 +235,7 @@ export const sheet = <M>(config: SheetConfig<M>, children: ReadonlyArray<Child>,
   );
 };
 
-export type ConfirmConfig<M> = Readonly<{
+type ConfirmConfig<M> = Readonly<{
   id: string;
   title: string;
   message: Child;

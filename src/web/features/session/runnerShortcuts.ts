@@ -49,7 +49,7 @@ export const primaryShortcutPresses: Stream.Stream<Message> =
 export const primaryShortcutHint = (h: H<Message>): Ui =>
   h.span
     .class("absolute right-3 hidden md:pointer-fine:@min-[14rem]:inline-flex")
-    .attr("aria-hidden", String(true))
+    .attr("aria-hidden", "true")
     .children(
       Kbd(
         { className: "border border-current bg-transparent text-primary-foreground" },

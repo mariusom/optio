@@ -7,14 +7,14 @@ import { contentWidth } from "./layout";
 
 type Child = Ui | string;
 
-export type BackLink<M = never> = Readonly<{
+type BackLink<M = never> = Readonly<{
   href: string;
   label: string;
   /** When set, the control dispatches instead of navigating (e.g. to confirm discarding edits). */
   onClick?: M;
 }>;
 
-export type NavBarConfig<M> = Readonly<{
+type NavBarConfig<M> = Readonly<{
   title: string;
   /** Back chevron; parent name is also visible on larger screens. */
   back?: BackLink<M>;
@@ -157,7 +157,7 @@ export const navBarAction = <M>(
   );
 };
 
-export type PageHeaderConfig = Readonly<{
+type PageHeaderConfig = Readonly<{
   title: string;
   subtitle?: Child;
   /** One trailing control, usually an icon button or short text button. */

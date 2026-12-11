@@ -3,7 +3,7 @@ import { afterCommit as committed, afterPaint } from "@/lib/domEvents";
 
 /** Runs a DOM effect once the render that caused it has committed. */
 const afterCommit = (action: () => void): Stream.Stream<never> =>
-  Stream.fromEffect(Effect.andThen(committed, Effect.sync(action))).pipe(Stream.drain);
+  committed.pipe(Effect.andThen(Effect.sync(action)), Stream.fromEffect, Stream.drain);
 
 /** Responsive copies share content under different IDs; target the rendered one. */
 const visibleElement = (ids: ReadonlyArray<string>): Option.Option<HTMLElement> =>
@@ -43,9 +43,8 @@ export const scrollToCurrentTask: Stream.Stream<never> = afterCommit(() => {
  * has painted. The heading becomes focusable without joining the tab order.
  */
 export const focusHelpPage = (page: "AgentHelp" | "About"): Stream.Stream<never> =>
-  Stream.fromEffect(
+  afterPaint.pipe(
     Effect.andThen(
-      afterPaint,
       Effect.sync(() => {
         const content = document.querySelector(`[data-help-page="${page}"]`);
         const main = content?.closest("main");
@@ -57,4 +56,6 @@ export const focusHelpPage = (page: "AgentHelp" | "About"): Stream.Stream<never>
         }
       }),
     ),
-  ).pipe(Stream.drain);
+    Stream.fromEffect,
+    Stream.drain,
+  );

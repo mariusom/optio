@@ -109,7 +109,7 @@ export const AgentState = Schema.Struct({
   pendingNavigationUrl: Schema.NullOr(Schema.String),
   historyError: Schema.NullOr(Schema.String),
 });
-export type AgentState = typeof AgentState.Type;
+type AgentState = typeof AgentState.Type;
 
 export const projectAgentState = (model: Model): AgentState => {
   const editor =

@@ -22,9 +22,6 @@ so production builds omit it). `Ticked` is excluded from its history. Its WebMCP
 tools are off (`webMcp: false`), and do not add its Vite plugin, MCP server or
 `dispatch` option: those would let outside tools send Messages without the
 consent described in [agent access](agent-access.md).
-A dev-only middleware works around Vite's non-root-base
-lazy-import bug ([#23216](https://github.com/vitejs/vite/issues/23216)); remove it
-when the upstream fix is available and the real dev-store check passes.
 
 With the dev server running, `node scripts/measure-dev-load.mjs http://localhost:60001/optio/`
 measures a fresh browser's usable session setup with disabled HTTP cache and
@@ -140,7 +137,7 @@ runtime and `effect/crypto`. Lint overrides:
 
 - Tests and `vite.config.ts` turn off the effect-native rules for platform
   globals and native helpers (clock, IDs, promises, timers, console, Node
-  built-ins, native Array/String/Object methods, synchronous Schema calls) and
+  built-ins, native Array/String/Object/Number methods, synchronous Schema calls) and
   `strict-effect-provide`, since a test is the entry point of what it runs.
 - `scripts/` turns off every Effect rule: they are plain Node scripts outside
   the TypeScript project.
@@ -263,7 +260,7 @@ Audit a production build, not the dev server. With `pnpm build` complete and
 `pnpm preview --port 60002` running, use:
 
 ```sh
-pnpm dlx lighthouse@13.6.0 http://localhost:60002/optio/ --output=html --output-path=/tmp/optio-lighthouse.html
+pnpm dlx lighthouse@13.8.0 http://localhost:60002/optio/ --output=html --output-path=/tmp/optio-lighthouse.html
 ```
 
 Set `CHROME_PATH` if Chrome is not discovered automatically.
@@ -311,7 +308,7 @@ failure for the document's lifetime. `OPTIO_URL` overrides the preview URL.
 - The UI runs on Effect UI (`@effect/ui`, `@effect/ui-kit`; DevTools
   `@effect/ui-devtools`). It
   is a public preview with no npm release: all three install from the
-  pkg.pr.new snapshot of Effect-TS/ui commit `7bff56b`, pinned by URL and
+  pkg.pr.new snapshot of Effect-TS/ui commit `9a74c82`, pinned by URL and
   lockfile hash. `pnpm-workspace.yaml` overrides `@effect/ui` and
   `@effect/ui-kit` to the same URLs, because ui-devtools peer-depends on
   them and they are not on npm. Bump all of them together by replacing the
@@ -330,21 +327,19 @@ failure for the document's lifetime. `OPTIO_URL` overrides the preview URL.
   marked unstable and listed in `allowedUnstableApis`. On any Effect update,
   run `pnpm test:e2e` and `scripts/test-dev-store.mjs` to prove IndexedDB
   persistence.
-- The Effect cohort is pinned to 4.1.5 across the app, within
+- The Effect cohort is pinned to 4.2.1 across the app, within
   Effect UI's `^4.1.4` peers. UUIDs use `SecureRandom.uuidV4` from `effect/crypto`
   over Web Crypto's `getRandomValues`, not the full crypto layer.
   JSON boundaries use `Schema.fromJsonString`, preserving backup milliseconds,
   pretty printing and tolerant stored-option decoding. Verify runtime, browser
   and persistence tests before changing the cohort; companion packages must not
   advance independently.
-- Vite+ 1.7.0 bundles Vitest 5.1.0 and Oxlint 1.94.0. The workspace catalog aligns the browser
-  provider and runner with that bundled Vitest (not the newer standalone 5.1.1), and
-  overrides `vite` to the matching Vite+ core alias. Since Vite+ 1.7.0 the core
-  package carries its own version (`@voidzero-dev/vite-plus-core@8.3.8000`); take it
-  from the `vite` dependency of `vite-plus`, and use the same version in
-  `peerDependencyRules`. Its bundled-dev HMR runtime resolves through the core
-  package's own export, so no standalone `rolldown` is needed. This does not
-  replace the lazy-import base-path middleware.
+- Vite+ 1.10.0 bundles Vitest 5.1.2 and Oxlint 1.97.0. The workspace catalog
+  aligns the browser provider and runner with that bundled Vitest. Take the
+  `vite` override (`@voidzero-dev/vite-plus-core@8.4.2000`) from the `vite`
+  dependency of `vite-plus`. Its bundled-dev HMR runtime resolves through the
+  core package's own export, so no standalone `rolldown` is needed.
+  Keep `@types/node` aligned with `.node-version` for Vite config and tests.
   Use `vite-plus/test` and `vite-plus/test/browser` imports. The migration's
   asynchronous assertions were already awaited (including saved assertion
   promises); polling assertions retain their existing timeouts. Browser locators
@@ -354,17 +349,17 @@ failure for the document's lifetime. `OPTIO_URL` overrides the preview URL.
 - `@opentelemetry/api` is a dev dependency, included in `optimizeDeps`, because
   Vitest's browser runner imports this optional peer from the optimized graph.
   It stays out of the shared vendor group to avoid a circular import.
-- `@effect/tsgo` 0.73.2 supports Vite+ 1.7.0's Oxlint 1.94.0 and
-  `tsrs@7.1.0-beta.tsrs2` (see [Effect diagnostics](#effect-diagnostics)). Keep
+- `@effect/tsgo` 0.76.2 supports Vite+ 1.10.0's Oxlint 1.97.0 and
+  `tsrs@7.1.0-rc.2` (see [Effect diagnostics](#effect-diagnostics)). Override
+  Vite+'s unsupported rc.1 until both tools agree on a release. Keep
   the direct TSRS pin aligned with Vite+ and check the Effect support matrix
   before updating either. Do not infer compatibility from npm's `latest` tag.
-- pnpm 12.21.0 is pinned. Use it for the two-document lockfile and verify a
+- pnpm 12.29.0 is pinned. Use it for the two-document lockfile and verify a
   frozen install. External scanners must read the app graph, not only the
   package-manager document.
-- Transitive updates include the serialize-javascript 7.1.3 security fix.
-  Workbox still brings glob 11/minimatch 10 (two moderate advisories) and
-  deepmerge 4 (one low advisory with no published fix). Do not force unreviewed
-  cross-major overrides into the service-worker build; recheck upstream updates.
+- Workbox Build 7.4.1 uses `globSync` with `cwd`, `follow` and `ignore`.
+  Only this release overrides glob 11 to 15.0.3 to fix glob and minimatch
+  advisories. Recheck the precache file list and offline E2E journey on updates.
 - Dependabot proposes grouped lockfile and GitHub Actions updates, waiting a
   day after each release to match pnpm's release-age guard. Exact manifest pins
   and workspace overrides need deliberate coordinated updates.

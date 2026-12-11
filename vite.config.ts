@@ -1,7 +1,7 @@
 import tailwindcss from "@tailwindcss/vite";
 import { playwright } from "vite-plus/test/browser-playwright";
 import { VitePWA } from "vite-plugin-pwa";
-import { defineConfig, type Plugin, type UserConfig } from "vite-plus";
+import { defineConfig, type UserConfig } from "vite-plus";
 import { presets } from "@effect/tsgo/oxlint-presets";
 
 // One test run schedules both projects concurrently; `--project` selects one.
@@ -71,6 +71,7 @@ const effectNativeExemptions = Object.fromEntries(
     "global-random",
     "process-env",
     "prefer-effect-array",
+    "prefer-effect-number",
     "prefer-effect-string",
     "prefer-effect-record",
     "schema-sync",
@@ -192,24 +193,6 @@ export default defineConfig(({ command, mode }) => {
       allowedHosts: publicUrl === "" ? [] : [new URL(publicUrl).hostname],
     },
     plugins: [
-      ...(bundledDev
-        ? [
-            {
-              name: "bundled-dev-lazy-base",
-              configureServer(server) {
-                // Vite emits root-relative lazy URLs even with a project base:
-                // https://github.com/vitejs/vite/issues/23216
-                // Run before Vite's base middleware so it can strip the prefix.
-                server.middlewares.use((req, _res, next) => {
-                  if (req.url?.startsWith("/@vite/lazy?") === true) {
-                    req.url = `${server.config.base.slice(0, -1)}${req.url}`;
-                  }
-                  next();
-                });
-              },
-            } satisfies Plugin,
-          ]
-        : []),
       ...tailwind,
       VitePWA({
         registerType: "autoUpdate",

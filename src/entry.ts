@@ -114,7 +114,7 @@ const main = Effect.gen(function* () {
   const context = yield* Effect.context();
   const runFork = Effect.runForkWith(context);
   import.meta.hot?.dispose(() => {
-    runFork(Fiber.interrupt(fiber));
+    fiber.pipe(Fiber.interrupt, runFork);
   });
   return yield* Fiber.join(fiber);
 });

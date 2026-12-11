@@ -24,7 +24,7 @@ export type { RunnerData, RunnerState };
  * Idle ⇔ `runner === null`. A live runner is either collecting answers or
  * confirming the end; `runner.showEndConfirm` is the single source of truth.
  */
-export type SessionPhase = "collecting" | "confirming";
+type SessionPhase = "collecting" | "confirming";
 
 export const sessionPhase = (runner: RunnerState | null): SessionPhase =>
   runner?.showEndConfirm === true ? "confirming" : "collecting";
@@ -67,12 +67,12 @@ const SessionEmission = Schema.TaggedUnion({
 });
 export type SessionEmission = typeof SessionEmission.Type;
 
-export type SessionPlan = {
+type SessionPlan = {
   readonly runner: RunnerState | null;
   readonly emissions: ReadonlyArray<SessionEmission>;
 };
 
-export type SessionPlanInput = Readonly<{
+type SessionPlanInput = Readonly<{
   runner: RunnerState | null;
   /**
    * Current Model time in ms. A plan that creates a runner from Idle stamps it

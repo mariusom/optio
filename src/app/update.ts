@@ -12,7 +12,6 @@ import { agentHandlers, shellHandlers } from "./shellUpdate";
 import { templateHandlers } from "./templateUpdate";
 
 type Result = UpdateResult<Model>;
-type Tag = Message["_tag"];
 type Handler = (message: Message) => Result;
 
 // Feature handler groups close over the model lazily (they only return object
@@ -32,9 +31,6 @@ const handlerGroups = [
 
 type KeysOf<T> = T extends unknown ? keyof T : never;
 type CoveredTag = KeysOf<ReturnType<(typeof handlerGroups)[number]>>;
-// Compile-time exhaustiveness: every message tag has a handler group.
-const everyTagHandled: [Exclude<Tag, CoveredTag>] extends [never] ? true : never = true;
-void everyTagHandled;
 
 type HandlerGroup = (model: Model) => Record.ReadonlyRecord<string, Handler>;
 
@@ -46,7 +42,7 @@ const groupByTag = new Map<string, HandlerGroup>(
 );
 
 const updateInternal = (model: Model, message: Message): Result => {
-  const group = groupByTag.get(message._tag);
+  const group = groupByTag.get(message._tag satisfies CoveredTag);
   if (group === undefined) throw new Error(`Unhandled message: ${message._tag}`);
   return (group(model)[message._tag] as Handler)(message);
 };

@@ -40,7 +40,7 @@ export const emptyState = <M>(
     h,
   );
 
-export type NoticeTone = "info" | "warning" | "error";
+type NoticeTone = "info" | "warning" | "error";
 
 const noticeTones: Record<NoticeTone, { classes: string; icon: IconNode }> = {
   info: { classes: "border-primary/15 bg-primary/8 text-foreground", icon: Info },
