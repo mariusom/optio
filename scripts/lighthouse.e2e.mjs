@@ -13,7 +13,7 @@ import { promisify } from "node:util";
 import { chromium } from "playwright";
 import { preview } from "vite-plus";
 
-const lighthouseVersion = "13.6.0";
+const lighthouseVersion = "13.8.0";
 const strict = ["accessibility", "best-practices", "seo"];
 const performanceFloor = 0.8;
 const screens = ["start", "templates", "history", "settings"];

@@ -43,7 +43,7 @@ const checkboxAttrs = <M>(config: CheckboxConfig<M>) => {
   return {
     type: "button",
     role: "checkbox",
-    "aria-checked": isIndeterminate ? "mixed" : String(config.isChecked),
+    "aria-checked": isIndeterminate ? "mixed" : config.isChecked ? "true" : "false",
     "aria-describedby": config.description === undefined ? undefined : `${config.id}-description`,
     "aria-disabled": isDisabled ? "true" : undefined,
     "aria-readonly": isReadOnly ? "true" : undefined,
@@ -52,7 +52,7 @@ const checkboxAttrs = <M>(config: CheckboxConfig<M>) => {
     "data-disabled": isDisabled ? "" : undefined,
     "data-readonly": isReadOnly ? "" : undefined,
     "data-slot": "checkbox",
-  };
+  } as const;
 };
 
 /** Styled checkbox with label and optional description: a native

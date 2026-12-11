@@ -6,7 +6,7 @@ import { Message } from "../../../messages";
 import { formatDurationHms, formatTimeOnly } from "../../format";
 import { formatAnswer } from "./helpers";
 
-export type TaskDetailModel = {
+type TaskDetailModel = {
   readonly task: {
     readonly id: string;
     readonly taskId: number;

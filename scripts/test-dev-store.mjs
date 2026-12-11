@@ -13,8 +13,9 @@ try {
   page.setDefaultTimeout(10_000);
   await page.goto(`${url}#/templates`);
   const names = ["Assembly line", "Ward round", "Warehouse pick"];
-  // Template rows are named by their visible text: title, question counts and badge.
-  const templateRow = (name) => page.getByRole("button", { name: new RegExp(`^${name} \\d`) });
+  // Desktop rows include the default badge but put counts in separate cells.
+  const templateRow = (name) =>
+    page.getByRole("button", { name: new RegExp(`^${name}( Default)?$`) });
   for (const name of names) {
     await templateRow(name).waitFor();
   }

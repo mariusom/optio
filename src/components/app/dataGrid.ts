@@ -34,7 +34,7 @@ export type GridState = Readonly<{
   filters: Readonly<Record<string, string>>;
 }>;
 
-export type GridColumn<Row> = Readonly<{
+type GridColumn<Row> = Readonly<{
   id: string;
   header: string;
   /** Sorted, searched and filtered value. */
@@ -49,7 +49,7 @@ export type GridColumn<Row> = Readonly<{
   className?: string;
 }>;
 
-export type GridFilter = Readonly<{
+type GridFilter = Readonly<{
   columnId: string;
   label: string;
   /** Option shown for "no filter", such as "All templates". */
@@ -57,7 +57,7 @@ export type GridFilter = Readonly<{
   options: ReadonlyArray<string>;
 }>;
 
-export type DataGridConfig<Row extends RowData, M> = Readonly<{
+type DataGridConfig<Row extends RowData, M> = Readonly<{
   /** Prefix for control IDs. */
   id: string;
   /** Accessible table name, such as "Sessions". */

@@ -1,4 +1,4 @@
-import { Array, Option, pipe, Schema } from "effect";
+import { Array, Number, Option, pipe, Schema } from "effect";
 import { isScalarAnswerValid } from "../../fields";
 
 // Shared runner contracts and pure task/section/session semantics.
@@ -53,7 +53,7 @@ const FieldWritesSchema = Schema.Struct({
   revision: Schema.Finite,
   pending: Schema.Array(PendingWriteSchema),
 });
-export type FieldWrites = typeof FieldWritesSchema.Type;
+type FieldWrites = typeof FieldWritesSchema.Type;
 
 export const noFieldWrites: FieldWrites = { revision: 0, pending: [] };
 
@@ -126,8 +126,7 @@ export const taskStartDate = (task: RunnerTask): number | null => {
     Array.map((s) => s.startDate),
     Array.filter((v): v is number => v !== null),
   );
-  if (starts.length === 0) return null;
-  return Math.min(...starts);
+  return Array.isReadonlyArrayNonEmpty(starts) ? Array.min(starts, Number.Order) : null;
 };
 
 // Derive current task from runner (prefers editing task, else unfinished)

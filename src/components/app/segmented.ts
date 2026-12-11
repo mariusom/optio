@@ -5,7 +5,7 @@ import { sectionFooter, sectionHeader } from "./layout";
 
 type Child = Ui | string;
 
-export type Segment<M> = Readonly<{ label: string; selected: boolean; onSelect: M }>;
+type Segment<M> = Readonly<{ label: string; selected: boolean; onSelect: M }>;
 
 /**
  * Compact single choice between a few short options (iOS segmented control).

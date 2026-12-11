@@ -151,7 +151,7 @@ const choicesSection = (draft: NonNullable<Editor["draft"]>, kind: FieldKind, h:
               .attr("autocomplete", "off")
               .attr("autocapitalize", "sentences")
               .attr("enterkeyhint", "done")
-              .attr("aria-invalid", globalThis.String(hasComma))
+              .attr("aria-invalid", hasComma ? "true" : "false")
               .on("input", ({ value }) => Message.ChangedNewOptionText({ text: value }))
               .on(
                 "keydown",
@@ -256,7 +256,7 @@ const defaultAnswerSection = (
                 )
                 .attr(
                   "aria-invalid",
-                  globalThis.String(!isScalarAnswerValid(kind, draft.defaultValue)),
+                  isScalarAnswerValid(kind, draft.defaultValue) ? "false" : "true",
                 )
                 .on("input", ({ value }) => Message.ChangedFieldDefaultValue({ text: value })),
           ...(kind === "number"

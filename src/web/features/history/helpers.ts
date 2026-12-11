@@ -52,7 +52,7 @@ export const formatFilenameDate = (date: Date): string => {
   return `${yyyy}-${MM}-${dd}_${HH}-${mm}-${ss}`;
 };
 
-export type ArchiveSection = { sectionName: string; value: string };
+type ArchiveSection = { sectionName: string; value: string };
 export type ArchiveTask = {
   taskId: number;
   startedAt: Date | null;

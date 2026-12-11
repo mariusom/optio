@@ -1,4 +1,5 @@
 import type { H, Ui } from "@/lib/view";
+import { Number } from "effect";
 import { cn } from "@/lib/utils";
 
 type Child = Ui | string;
@@ -29,7 +30,7 @@ type ProgressConfig = Readonly<{
 /** Native `role="progressbar"` markup over a 0–100 range (the kit's Progress
  *  is a headless Component instance); the wrapper owns the styling. */
 export const progress = <M>(config: ProgressConfig, h: H<M>): Ui => {
-  const value = Math.min(100, Math.max(0, config.value));
+  const value = Number.clamp(config.value, { minimum: 0, maximum: 100 });
   const state = value >= 100 ? "complete" : "loading";
   const dataAttributes = {
     "data-value": String(value),

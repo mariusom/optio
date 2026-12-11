@@ -131,7 +131,7 @@ export const Model = Schema.Struct({
   controlSize: ControlSize,
   controlSizeSaveFailed: Schema.Boolean,
   // Templates tab slice
-  templates: fromStore(Schema.Array(TemplateSummary)),
+  templates: TemplateSummary.pipe(Schema.Array, fromStore),
   /**
    * The startup sample-template check has finished (or failed). The templates
    * subscription waits for it, so its first emission is never the empty list
@@ -189,12 +189,12 @@ export const Model = Schema.Struct({
   selectedTemplateId: Schema.Union([Schema.Null, Schema.String]),
   sessionNameInput: Schema.String,
   placeholderName: Schema.String,
-  activeSession: fromStore(Schema.NullOr(ActiveSessionSummary)),
+  activeSession: ActiveSessionSummary.pipe(Schema.NullOr, fromStore),
   pendingDiscardSession: Schema.Boolean,
   // Live session form
   runner: Schema.Union([Schema.Null, RunnerStateSchema]),
   // Archived sessions
-  history: fromStore(Schema.Array(HistorySessionSummary)),
+  history: HistorySessionSummary.pipe(Schema.Array, fromStore),
   selectedHistorySession: Schema.NullOr(HistorySessionDetail),
   /**
    * The open session detail or template editor could not be read. Without it a

@@ -66,10 +66,10 @@ const pageLeaving: Stream.Stream<unknown> =
       );
 
 /** Restarted on every keystroke (the revision changes), so this debounces. */
-const fieldWritesDue: Stream.Stream<Message> = Stream.merge(
-  Stream.fromEffect(Effect.sleep(FIELD_WRITE_DELAY)),
-  pageLeaving,
-).pipe(
+const fieldWritesDue: Stream.Stream<Message> = FIELD_WRITE_DELAY.pipe(
+  Effect.sleep,
+  Stream.fromEffect,
+  Stream.merge(pageLeaving),
   Stream.take(1),
   Stream.map(() => Message.SettledFieldInput()),
 );

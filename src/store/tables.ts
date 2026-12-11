@@ -4,7 +4,7 @@ import { Array, Order, Record } from "effect";
 // when the store opens. Rows are replaced, never mutated, so results already
 // handed to subscribers stay as they were.
 
-export type TemplateRow = {
+type TemplateRow = {
   readonly id: string;
   readonly name: string;
   /** 0/1, as stored rows always had it. */
@@ -25,7 +25,7 @@ type FieldColumns = {
   readonly exclusiveOptionsJson: string;
 };
 
-export type TemplateFieldRow = FieldColumns & { readonly templateId: string };
+type TemplateFieldRow = FieldColumns & { readonly templateId: string };
 
 /** Live and archived sessions; `endedAt === null` means live. */
 export type SessionRow = {
@@ -96,7 +96,7 @@ export const emptyState = (): StoreState => ({
 });
 
 export type TableName = keyof StoreState;
-export type RowOf<T extends TableName> = StoreState[T] extends Map<string, infer R> ? R : never;
+type RowOf<T extends TableName> = StoreState[T] extends Map<string, infer R> ? R : never;
 
 /** A read of the state; `store.query` runs it and `store.subscribe` re-runs it on change. */
 export interface Query<A> {
@@ -104,7 +104,7 @@ export interface Query<A> {
 }
 
 /** Column filters: a value matches exactly; `{ op: "!=", value }` excludes it. */
-export type Where<Row> = {
+type Where<Row> = {
   readonly [K in keyof Row]?: Row[K] | { readonly op: "!="; readonly value: Row[K] };
 };
 

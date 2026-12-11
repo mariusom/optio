@@ -27,7 +27,7 @@ const isFieldKind = Schema.is(FieldKind);
 export const toFieldKind = (kind: string): FieldKind => (isFieldKind(kind) ? kind : "textInput");
 
 /** A template-field row as the store returns it (options as JSON strings). */
-export type FieldRow = {
+type FieldRow = {
   readonly id: string;
   readonly name: string;
   readonly kind: string;

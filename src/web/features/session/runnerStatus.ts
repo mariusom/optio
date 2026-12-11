@@ -57,7 +57,7 @@ export const sessionTimerView = (runner: RunnerState, h: H<Message>) => {
                 isEditing ? "bg-warning" : isRecording ? "bg-success animate-pulse" : "bg-border",
               ),
             )
-            .attr("aria-hidden", String(true)),
+            .attr("aria-hidden", "true"),
           label,
         ),
       isEditing

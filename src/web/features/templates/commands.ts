@@ -138,7 +138,7 @@ const fieldsWith =
     exclusiveOptions: [...exclusiveOptions],
   });
 
-export type SampleTemplate = {
+type SampleTemplate = {
   readonly id: string;
   readonly name: string;
   readonly isDefault: boolean;

@@ -36,7 +36,7 @@ export const mountApp = (flags: Flags, container: Element) =>
   mountIn(container, (target) => BrowserHost.mountEffect(App, flags, target));
 
 /** What `mountView` shows, where, and its overrides: a wrapped update and the subscriptions to run. */
-export interface ViewOptions {
+interface ViewOptions {
   readonly model: Model;
   readonly view: (model: Model, h: H<Message>) => Ui;
   readonly container: Element;

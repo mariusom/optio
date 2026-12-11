@@ -83,7 +83,7 @@ const singleChoiceGroup = (section: RunnerSection, scope: string, h: H<Message>)
     .class(section.kind === "rating" ? "grid grid-cols-5 gap-2 text-sm" : choiceGridClass)
     .attr("role", "radiogroup")
     .attr("aria-label", section.name)
-    .attr("aria-required", globalThis.String(section.isRequired))
+    .attr("aria-required", section.isRequired ? "true" : "false")
     .children(
       Array.map(section.options, (option) => {
         const isSelected = section.value === option;
@@ -155,7 +155,7 @@ const multipleChoiceGroup = (section: RunnerSection, h: H<Message>) => {
             }),
           )
           .attr("role", "checkbox")
-          .attr("aria-checked", globalThis.String(isSelected))
+          .attr("aria-checked", isSelected ? "true" : "false")
           .attr("aria-label", option)
           .attr(
             "aria-description",
@@ -213,8 +213,8 @@ const numericAnswer = (section: RunnerSection, h: H<Message>) => {
         .attr("placeholder", "Unanswered")
         .attr("aria-label", section.name)
         .attr("inputmode", counter ? "numeric" : "decimal")
-        .attr("aria-required", globalThis.String(section.isRequired))
-        .attr("aria-invalid", globalThis.String(!valid))
+        .attr("aria-required", section.isRequired ? "true" : "false")
+        .attr("aria-invalid", valid ? "false" : "true")
         .on("input", ({ value }) => Message.ChangedFieldValue({ taskFieldId: section.id, value }))
         .on("blur", Message.BlurredField()),
       counter ? [counterButton({ section, delta: 1, valid }, h)] : [],

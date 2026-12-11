@@ -5,7 +5,7 @@ import { Cause, Effect } from "effect";
  * reported as one short sentence that says what didn't happen; the underlying
  * cause goes to the console for debugging.
  */
-export type FailedAction =
+type FailedAction =
   | "save"
   | "load"
   | "start"

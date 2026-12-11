@@ -1,7 +1,7 @@
 // Pure "where did the time go?" summary for one archived session: task time
 // grouped by the answer each single-choice or yes/no question received.
 
-import { Array, Order, pipe, String } from "effect";
+import { Array, Number, Option, Order, pipe, String } from "effect";
 
 import { formatAnswer } from "./helpers";
 
@@ -105,9 +105,6 @@ const orderedAnswers = (tally: Tally): Array<AnswerEntry> =>
     tally.sectionType === "boolean" ? yesFirst : mostTimeThenName,
   );
 
-const sum = (values: ReadonlyArray<number>): number =>
-  Array.reduce(values, 0, (total, value) => total + value);
-
 type Remainder = { readonly index: number; readonly remainder: number };
 
 const largestRemainderFirst = Order.combine(
@@ -120,11 +117,11 @@ const largestRemainderFirst = Order.combine(
  * points to the largest remainders, so the percents total exactly 100.
  */
 export const wholePercents = (shares: ReadonlyArray<number>): ReadonlyArray<number> => {
-  const total = sum(shares);
+  const total = Number.sumAll(shares);
   if (total <= 0) return Array.map(shares, () => 0);
   const exact = Array.map(shares, (share) => (share / total) * 100);
   const floors = Array.map(exact, (value) => Math.floor(value));
-  const leftover = 100 - sum(floors);
+  const leftover = 100 - Number.sumAll(floors);
   const byRemainder = Array.sort(
     Array.map(exact, (value, index) => ({ index, remainder: value - floors[index]! })),
     largestRemainderFirst,
@@ -145,14 +142,14 @@ const toBreakdown = (tally: Tally): QuestionBreakdown => {
   // Folding a single answer into "Other" would only hide its name.
   const named =
     answers.length > MAX_NAMED_ANSWERS + 1 ? answers.slice(0, MAX_NAMED_ANSWERS) : answers;
-  const otherMs = sum(Array.map(answers.slice(named.length), ([, ms]) => ms));
-  const answeredMs = sum(Array.map(answers, ([, ms]) => ms));
+  const otherMs = Number.sumAll(Array.map(answers.slice(named.length), ([, ms]) => ms));
+  const answeredMs = Number.sumAll(Array.map(answers, ([, ms]) => ms));
   const totalMs = answeredMs + tally.unansweredMs;
   const segment = (
     fields: Omit<BreakdownSegment, "share" | "percent">,
   ): Omit<BreakdownSegment, "percent"> => ({
     ...fields,
-    share: totalMs === 0 ? 0 : fields.durationMs / totalMs,
+    share: Number.divide(fields.durationMs, totalMs).pipe(Option.getOrElse(() => 0)),
   });
   return {
     key: tally.key,
