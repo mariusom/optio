@@ -101,19 +101,36 @@ const helpAndAbout = (h: H<Message>) =>
         ),
     );
 
-const privacy = (h: H<Message>) =>
+const privacy = (busy: boolean, h: H<Message>) =>
   groupedList(
     {
-      header: "Privacy",
-      footer:
-        "No account is needed. After the first load, studies work offline. Browser storage is not a backup: download one to keep or move your studies.",
+      header: "Privacy & storage",
+      footer: "Reset deletes all studies in this browser. Download a backup first.",
     },
     [
       row(
         {
           title: "Stored in this browser",
           wrap: true,
+          value:
+            "No account needed. Studies work offline after the first load. Browser storage is not a backup.",
+        },
+        h,
+      ),
+      row(
+        {
+          title: "Assistant access",
+          wrap: true,
           value: "Optional assistant access can share study data with your assistant provider.",
+        },
+        h,
+      ),
+      row(
+        {
+          title: "Reset storage in this browser",
+          destructive: true,
+          isDisabled: busy,
+          onClick: Message.ClickedResetStorage(),
         },
         h,
       ),
@@ -151,10 +168,11 @@ export const settingsPage = (model: SettingsModel, h: H<Message>) =>
       h.div.class("grid gap-6 xl:grid-cols-2 xl:items-start xl:gap-8").children(
         column(
           [
-            lookRows(model.look, h),
             themeControl(model.theme, h),
-            accentRows(model.accent, h),
             controlSizeRow(model.controlSize, h),
+            backupSection(model, h),
+            lookRows(model.look, h),
+            accentRows(model.accent, h),
           ],
           h,
         ),
@@ -189,8 +207,7 @@ export const settingsPage = (model: SettingsModel, h: H<Message>) =>
               h,
             ),
             ...failureNotices(model, h),
-            backupSection(model, h),
-            privacy(h),
+            privacy(model.backupBusy, h),
             helpAndAbout(h),
           ],
           h,

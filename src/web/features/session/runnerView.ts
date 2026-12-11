@@ -22,6 +22,7 @@ import { isBooleanTrue, isScalarAnswerValid } from "../../fields";
 import { formSectionsView } from "./questionControls";
 import { primaryShortcut, primaryShortcutHint } from "./runnerShortcuts";
 import {
+  bySortOrder,
   canRecordTask,
   currentTask,
   isTaskDone,
@@ -211,11 +212,6 @@ export const runnerActionBar = (
 
 const taskStatus = (task: RunnerTask): "recording" | "editing" | "done" =>
   task.endDate === null ? "recording" : task.isBeingEdited ? "editing" : "done";
-
-const bySortOrder = Order.mapInput(
-  Order.Number,
-  (section: RunnerTask["sections"][number]) => section.sortOrder,
-);
 
 const firstAnswer = (task: RunnerTask): string => {
   const found = Array.findFirst(

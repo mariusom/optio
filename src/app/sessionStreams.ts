@@ -1,5 +1,6 @@
 import { Array, Option, pipe, type Stream } from "effect";
 import { storeStream } from "./managedStream";
+import { groupBy } from "../lib/groupBy";
 import { Message } from "../messages";
 import type { SessionTaskFieldRow, SessionTaskRow } from "../store/queries";
 import { safeArray, toFieldKind } from "../web/fieldRows";
@@ -27,17 +28,6 @@ const toRunnerSection = (row: SessionTaskFieldRow) => ({
   startDate: row.startDate?.getTime() ?? null,
 });
 
-/** Groups fields by task; `fields` arrive ordered by sortOrder. */
-const groupByTask = (fields: ReadonlyArray<SessionTaskFieldRow>) => {
-  const byTask = new Map<string, globalThis.Array<SessionTaskFieldRow>>();
-  for (const field of fields) {
-    const group = byTask.get(field.taskId);
-    if (group === undefined) byTask.set(field.taskId, [field]);
-    else group.push(field);
-  }
-  return byTask;
-};
-
 /** Edited task first, else the newest unfinished task, else the newest task. */
 const currentTaskIdOf = (
   tasks: ReadonlyArray<{ id: string; endDate: number | null; isBeingEdited: boolean }>,
@@ -54,7 +44,7 @@ const toRunnerTasks = (
   taskRows: ReadonlyArray<SessionTaskRow>,
   fields: ReadonlyArray<SessionTaskFieldRow>,
 ) => {
-  const fieldsByTask = groupByTask(fields);
+  const fieldsByTask = groupBy(fields, (field) => field.taskId);
   return Array.map(taskRows, (task) => ({
     id: task.id,
     orderIndex: task.orderIndex,

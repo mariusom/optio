@@ -890,8 +890,8 @@ describe("persistent presentation regressions", () => {
   });
 
   it.each([
-    [1, 1, "1 question", "1 choice"],
-    [2, 2, "2 questions", "2 choices"],
+    [1, 1, "1 question · 1 required", "1 choice"],
+    [2, 2, "2 questions · 2 required", "2 choices"],
   ] as const)(
     "uses grammatical editor counts for %i question(s)",
     async (count, options, fieldLabel, optionLabel) => {

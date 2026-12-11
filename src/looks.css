@@ -113,13 +113,13 @@ html[data-look="swiss"],
   --accent-foreground: oklch(0.13 0 0);
   --border: oklch(0.86 0 0);
   --input: oklch(0.5 0 0);
-  --sidebar: oklch(1 0 0);
+  --sidebar: oklch(0.983 0.003 255);
   --sidebar-foreground: oklch(0.13 0 0);
   --sidebar-accent: oklch(0.945 0 0);
   --look-primary: oklch(0.45 0.11 255);
   --look-primary-foreground: oklch(1 0 0);
   --look-ring: oklch(0.13 0 0);
-  --radius: 0.125rem;
+  --radius: 0.5rem;
 }
 
 html.dark[data-look="swiss"],
@@ -138,7 +138,7 @@ html.dark[data-look="swiss"],
   --accent-foreground: oklch(0.98 0 0);
   --border: oklch(0.32 0 0);
   --input: oklch(0.58 0 0);
-  --sidebar: oklch(0.12 0 0);
+  --sidebar: oklch(0.16 0.004 255);
   --sidebar-foreground: oklch(0.98 0 0);
   --sidebar-accent: oklch(0.22 0 0);
   --look-primary: oklch(0.78 0.09 250);
@@ -147,16 +147,16 @@ html.dark[data-look="swiss"],
 }
 
 html[data-look="swiss"] .app-shell [data-slot="grouped-list"][data-surface="card"] {
-  border-block: 1px solid var(--border);
-  border-radius: 0;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
   box-shadow: none;
   background-color: transparent;
 }
 
 html[data-look="swiss"] .app-shell [data-slot="section-header"] {
-  border-top: 1px solid var(--border);
-  padding-top: 0.75rem;
   font-weight: 600;
+  font-size: 1rem;
+  padding-bottom: 0.75rem;
 }
 
 html[data-look="swiss"] .app-shell [data-slot="page-header"] h1 {

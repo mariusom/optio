@@ -1,5 +1,6 @@
 import { Array, Order } from "effect";
 
+import { groupBy } from "../lib/groupBy";
 import {
   byColumn,
   rowsWhere,
@@ -21,8 +22,11 @@ const query = <A>(run: (state: StoreState) => A): Query<A> => ({ run });
 const millis = (date: Date) => date.getTime();
 
 /** Archived sessions, newest first, with their task counts. */
-export const archivedSessions = query((state) =>
-  Array.map(
+export const archivedSessions = query((state) => {
+  const counts = new Map<string, number>();
+  for (const { sessionId } of state.taskRecords.values())
+    counts.set(sessionId, (counts.get(sessionId) ?? 0) + 1);
+  return Array.map(
     Array.sort(
       rowsWhere(state, "sessions", { endedAt: { op: "!=", value: null } }),
       Order.combine(byColumn<SessionRow>("startedAt", "desc"), byColumn<SessionRow>("id")),
@@ -33,10 +37,10 @@ export const archivedSessions = query((state) =>
       sessionName: session.sessionName,
       startedAt: millis(session.startedAt),
       endedAt: millis(session.endedAt!),
-      taskCount: rowsWhere(state, "taskRecords", { sessionId: session.id }).length,
+      taskCount: counts.get(session.id) ?? 0,
     }),
-  ),
-);
+  );
+});
 
 /** The most recently started live session with its finished-task count. */
 export const activeSession = query((state) => {
@@ -68,11 +72,12 @@ export const runnerRows = (sessionId: string) =>
       rowsWhere(state, "sessionTasks", { sessionId }),
       byColumn("orderIndex"),
     );
+    const fields = groupBy(state.sessionTaskFields.values(), (field) => field.taskId);
     return {
       session: sessionById(state, sessionId),
       tasks,
       fields: Array.sort(
-        Array.flatMap(tasks, (task) => rowsWhere(state, "sessionTaskFields", { taskId: task.id })),
+        Array.flatMap(tasks, (task) => fields.get(task.id) ?? []),
         byColumn("sortOrder"),
       ),
     };
@@ -83,13 +88,13 @@ const sectionOrder = Order.combine(
   byColumn<TaskSectionRow>("position"),
 );
 
-const sectionsOf = (state: StoreState, records: ReadonlyArray<TaskRecordRow>) =>
-  Array.sort(
-    Array.flatMap(records, (record) =>
-      rowsWhere(state, "taskSectionRecords", { taskRecordId: record.id }),
-    ),
-    sectionOrder,
-  );
+const sectionsOf = (state: StoreState, records: ReadonlyArray<TaskRecordRow>) => {
+  const ids = new Set(Array.map(records, (record) => record.id));
+  const sections: TaskSectionRow[] = [];
+  for (const section of state.taskSectionRecords.values())
+    if (ids.has(section.taskRecordId)) sections.push(section);
+  return Array.sort(sections, sectionOrder);
+};
 
 /** One archived session's records and their answers. */
 export const archiveRows = (sessionId: string) =>
@@ -103,9 +108,10 @@ export const archiveRows = (sessionId: string) =>
   });
 
 /** Templates with question counts. */
-export const templateSummaries = query((state) =>
-  Array.map(globalThis.Array.from(state.templates.values()), (template) => {
-    const fields = rowsWhere(state, "templateFields", { templateId: template.id });
+export const templateSummaries = query((state) => {
+  const byTemplate = groupBy(state.templateFields.values(), (field) => field.templateId);
+  return Array.map(globalThis.Array.from(state.templates.values()), (template) => {
+    const fields = byTemplate.get(template.id) ?? [];
     return {
       id: template.id,
       name: template.name,
@@ -115,8 +121,8 @@ export const templateSummaries = query((state) =>
       fieldCount: fields.length,
       requiredCount: Array.reduce(fields, 0, (count, field) => count + field.isRequired),
     };
-  }),
-);
+  });
+});
 
 /** One template and its questions in order. */
 export const templateRows = (templateId: string) =>
@@ -132,8 +138,9 @@ export const templateReportRows = (templateId: string) =>
       rowsWhere(state, "sessions", { templateId, endedAt: { op: "!=", value: null } }),
       byColumn<SessionRow>("startedAt"),
     );
+    const bySession = groupBy(state.taskRecords.values(), (record) => record.sessionId);
     const records = Array.flatMap(sessions, (session) =>
-      Array.sort(rowsWhere(state, "taskRecords", { sessionId: session.id }), byColumn("taskId")),
+      Array.sort(bySession.get(session.id) ?? [], byColumn("taskId")),
     );
     return {
       summary: {

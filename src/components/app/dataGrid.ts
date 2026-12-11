@@ -15,9 +15,10 @@ import {
   type SortingState,
 } from "@tanstack/table-core";
 import { storeReactivityBindings } from "@tanstack/table-core/store-reactivity-bindings";
-import { Array, Record } from "effect";
+import { Array, Record, String } from "effect";
 import type { H, Ui } from "@/lib/view";
 
+import { button } from "@/components/ui/button";
 import { inputClass } from "@/components/ui/input";
 import { nativeSelectClass } from "@/components/ui/native-select";
 import { Table } from "@/components/ui/table";
@@ -68,6 +69,8 @@ type DataGridConfig<Row extends RowData, M> = Readonly<{
   singular: string;
   rows: ReadonlyArray<Row>;
   rowId: (row: Row) => string;
+  /** Totals beside the result count, computed from matching rows only. */
+  summary?: (matches: ReadonlyArray<Row>) => string;
   /** The first column's text is a button that opens the row. */
   onOpen: (row: Row) => M;
   /** Optional "⋯" actions button per row. */
@@ -122,7 +125,7 @@ const gridTable = <Row extends RowData, M>(config: DataGridConfig<Row, M>) => {
       ),
     state: {
       sorting: config.state.sorting as SortingState,
-      globalFilter: config.state.query,
+      globalFilter: String.trim(config.state.query),
       columnFilters: Array.map(
         Array.filter(Record.toEntries(config.state.filters), ([, value]) => value !== ""),
         ([id, value]) => ({ id, value }),
@@ -314,6 +317,17 @@ export const dataGrid = <Row extends RowData, M>(config: DataGridConfig<Row, M>,
         searchField(config, h),
         Array.map(config.filters ?? [], (filter) => filterField(config, filter, h)),
       ),
+      h.p
+        .class("text-xs text-muted-foreground tabular")
+        .attr("aria-live", "polite")
+        .children(
+          `${rows.length === config.rows.length ? "" : `${rows.length} of `}${config.rows.length} ${
+            config.rows.length === 1 ? config.singular : config.noun
+          }`,
+          rows.length === 0 || config.summary === undefined
+            ? []
+            : [` · ${config.summary(Array.map(rows, (row) => row.original))}`],
+        ),
       h.div
         .class(cn(cardClass, "gap-0 py-0"))
         .attr("data-slot", "grouped-list")
@@ -362,19 +376,25 @@ export const dataGrid = <Row extends RowData, M>(config: DataGridConfig<Row, M>,
           ),
           rows.length === 0
             ? [
-                h.p
-                  .class("px-4 py-8 text-center text-sm text-muted-foreground")
-                  .children(`No ${config.noun} match your search.`),
+                h.div.class("flex flex-col items-center gap-3 px-4 py-8 text-center").children(
+                  h.p
+                    .class("text-sm text-muted-foreground")
+                    .children(
+                      Array.some(Record.values(config.state.filters), (value) => value !== "")
+                        ? `No ${config.noun} match these filters.`
+                        : `No ${config.noun} match your search.`,
+                    ),
+                  button(
+                    {
+                      variant: "outline",
+                      onClick: config.onChange({ ...config.state, query: "", filters: {} }),
+                    },
+                    `Show all ${config.noun}`,
+                    h,
+                  ),
+                ),
               ]
             : [],
-        ),
-      h.p
-        .class("text-xs text-muted-foreground tabular")
-        .attr("aria-live", "polite")
-        .children(
-          `${rows.length === config.rows.length ? "" : `${rows.length} of `}${config.rows.length} ${
-            config.rows.length === 1 ? config.singular : config.noun
-          }`,
         ),
     );
 };

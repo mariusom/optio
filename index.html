@@ -2,6 +2,7 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
+    <meta name="referrer" content="no-referrer" />
     <meta
       http-equiv="origin-trial"
       content="Aiq4BF6TVBayVG1k5XePX3xsBuDZe0ebsjw8c1w0JSzNDIFH47ia/gjIedjiL6pt98BPMKwZ9GQyd1zkp93O6g8AAABSeyJvcmlnaW4iOiJodHRwczovL21hcml1c29tLmdpdGh1Yi5pbzo0NDMiLCJmZWF0dXJlIjoiV2ViTUNQIiwiZXhwaXJ5IjoxODA2MzY0ODAwfQ=="
@@ -76,7 +77,7 @@
     <!-- Match --background in src/index.css; applyTheme keeps them in sync with the in-app theme. -->
     <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
     <meta name="theme-color" content="#060606" media="(prefers-color-scheme: dark)" />
-    <script>
+    <script id="initial-theme">
       // Apply the saved colour scheme before first paint (see src/web/theme.ts).
       try {
         var theme = localStorage.getItem("optio-theme");

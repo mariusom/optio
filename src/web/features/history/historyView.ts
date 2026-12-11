@@ -52,13 +52,15 @@ const durationOf = (session: HistorySession): number => session.endedAt - sessio
 /** Phones hide the template, duration and task columns; the name cell repeats them. */
 const nameCell = (session: HistorySession, h: H<Message>): Ui =>
   h.span
-    .class("flex min-w-0 flex-col")
+    .class("flex min-w-0 flex-col gap-0.5")
     .children(
-      h.span.class("truncate").children(session.displayName),
+      h.span.class("line-clamp-2 break-words").children(session.displayName),
       h.span
-        .class("truncate text-xs font-normal text-muted-foreground md:hidden")
+        .class("text-xs font-normal text-muted-foreground md:hidden")
         .children(
-          summaryFor(session, h),
+          h.bdi.class("block truncate sm:inline").children(session.templateName),
+          h.span.class("hidden sm:inline").children(" · "),
+          taskCountLabel(session.taskCount),
           h.span.class("sm:hidden").children(` · ${formatDurationShort(durationOf(session))}`),
         ),
     );
@@ -72,6 +74,11 @@ const historyGrid = (model: HistoryModel, h: H<Message>): Ui =>
       singular: "session",
       rows: model.history,
       rowId: (session) => session.id,
+      summary: (matches) => {
+        const tasks = Array.reduce(matches, 0, (total, session) => total + session.taskCount);
+        const duration = Array.reduce(matches, 0, (total, session) => total + durationOf(session));
+        return `${taskCountLabel(tasks)} · ${formatDurationShort(duration)} total`;
+      },
       onOpen: (session) => Message.ClickedHistoryRow({ id: session.id }),
       actions: {
         label: (session) => `Actions for "${session.displayName}"`,
@@ -98,7 +105,13 @@ const historyGrid = (model: HistoryModel, h: H<Message>): Ui =>
           header: "Started",
           value: (session) => session.startedAt,
           cell: (session) =>
-            `${dayGroupLabel(session.startedAt, model.now)}, ${formatTimeOnly(session.startedAt)}`,
+            h.span.children(
+              dayGroupLabel(session.startedAt, model.now),
+              h.span.class("hidden sm:inline").children(", "),
+              h.span
+                .class("max-sm:block max-sm:text-xs")
+                .children(formatTimeOnly(session.startedAt)),
+            ),
           descFirst: true,
           className: "whitespace-nowrap",
         },

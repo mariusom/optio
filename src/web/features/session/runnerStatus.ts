@@ -1,12 +1,14 @@
 import { Array } from "effect";
 import type { H, Ui } from "@/lib/view";
 
-import { Check, List, icon } from "@/components/app";
+import { Check, ChevronRight, List, icon } from "@/components/app";
+import { button } from "@/components/ui/button";
 import { progress, progressLabel } from "@/components/ui/progress";
 import { cn } from "@/lib/utils";
 import { Message } from "../../../messages";
 import { formatClock } from "../../format";
 import {
+  bySortOrder,
   currentTask,
   isSectionDone,
   taskStartDate,
@@ -110,32 +112,51 @@ export const taskCountLabel = (runner: RunnerState, h: H<Message>) => {
 /** Required-answer progress stays visible at completion to keep the footer steady. */
 export const requiredProgress = (task: RunnerTask, scope: string, h: H<Message>): Ui | null => {
   const required = Array.filter(task.sections, (section) => section.isRequired);
-  const answered = Array.filter(required, isSectionDone).length;
   if (required.length === 0) return null;
+  const missing = Array.filter(required, (section) => !isSectionDone(section));
+  const next = Array.sort(missing, bySortOrder)[0];
+  const answered = required.length - missing.length;
   const text = `${answered} of ${required.length} required answered`;
-  return progress(
-    {
-      id: `${scope}-required-answer-progress`,
-      value: (answered / required.length) * 100,
-      // The muted track barely shows on the light background; keep it visible.
-      className:
-        "w-full flex-nowrap items-center [&>[data-slot=progress-track]]:h-1.5 [&>[data-slot=progress-track]]:min-w-8 [&>[data-slot=progress-track]]:flex-1 [&>[data-slot=progress-track]]:bg-foreground/15",
-      ariaLabel: "Required answers",
-      valueText: text,
-      segments: required.length > 1 && required.length <= 8 ? required.length : undefined,
-      children: [
-        progressLabel(
-          // Bars lead, the count trails; only the visual order changes, so it is still read first.
-          {
-            className: "order-last shrink-0 text-muted-foreground tabular",
-            id: `${scope}-required-answer-label`,
-          },
-          [text],
-          h,
-        ),
-      ],
-    },
-    h,
+  return h.div.class("flex min-h-11 items-center gap-2").children(
+    progress(
+      {
+        id: `${scope}-required-answer-progress`,
+        value: (answered / required.length) * 100,
+        // The muted track barely shows on the light background; keep it visible.
+        className:
+          "min-w-0 flex-1 flex-nowrap items-center gap-2 [&>[data-slot=progress-track]]:h-1.5 [&>[data-slot=progress-track]]:flex-1 [&>[data-slot=progress-track]]:bg-foreground/15",
+        ariaLabel: "Required answers",
+        valueText: text,
+        segments: required.length > 1 && required.length <= 8 ? required.length : undefined,
+        children: [
+          progressLabel(
+            {
+              className: "shrink-0 text-xs text-muted-foreground tabular",
+              id: `${scope}-required-answer-label`,
+            },
+            [next === undefined ? text : `${answered}/${required.length} required`],
+            h,
+          ),
+        ],
+      },
+      h,
+    ),
+    next === undefined
+      ? []
+      : [
+          button(
+            {
+              variant: "ghost",
+              className: "min-w-0 max-w-[55%] shrink gap-1 px-2 text-primary",
+              onClick: Message.ClickedMissingAnswer({ sectionId: `${scope}-${next.id}` }),
+            },
+            [
+              h.span.class("truncate").children("Next: ", h.bdi.children(next.name)),
+              icon(h, ChevronRight, "size-4 shrink-0"),
+            ],
+            h,
+          ),
+        ],
   );
 };
 

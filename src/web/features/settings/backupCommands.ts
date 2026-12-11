@@ -1,6 +1,7 @@
 import { Array, Clock, DateTime, Effect, Option, pipe, Schema } from "effect";
 import { Command } from "@effect/ui";
 
+import { groupBy } from "../../../lib/groupBy";
 import { Message } from "../../../messages";
 import { withStore, type StoreAccess } from "../../../store/access";
 import { serialized } from "../../../store/writeLock";
@@ -31,12 +32,6 @@ class BackupDownloadError extends Schema.TaggedError<
 }) {}
 
 type Access = StoreAccess;
-
-const groupBy = <T, K>(rows: ReadonlyArray<T>, key: (row: T) => K): ReadonlyMap<K, T[]> => {
-  const groups = new Map<K, T[]>();
-  for (const row of rows) groups.set(key(row), [...(groups.get(key(row)) ?? []), row]);
-  return groups;
-};
 
 /** Every template with its questions, in name order. */
 const backupTemplates = ({ store, tables }: Access): BackupFile["templates"] => {

@@ -2,6 +2,7 @@
 
 import { Array, DateTime, Order, pipe, String } from "effect";
 
+import { groupBy } from "../../../lib/groupBy";
 import { isBooleanTrue } from "../../fields";
 import { formatCsvDate } from "../../format";
 
@@ -15,15 +16,8 @@ export const displayNameFor = (sessionName: string, templateName: string): strin
 /** Groups archived answers by task record, keeping their (question) order. */
 export const groupSectionsByRecord = <Section extends { readonly taskRecordId: string }>(
   sections: ReadonlyArray<Section>,
-): ReadonlyMap<string, ReadonlyArray<Section>> => {
-  const byRecord = new Map<string, Array<Section>>();
-  for (const section of sections) {
-    const group = byRecord.get(section.taskRecordId);
-    if (group === undefined) byRecord.set(section.taskRecordId, [section]);
-    else group.push(section);
-  }
-  return byRecord;
-};
+): ReadonlyMap<string, ReadonlyArray<Section>> =>
+  groupBy(sections, (section) => section.taskRecordId);
 
 /** Keep exported names readable by replacing spaces with underscores. */
 export const filenameSafe = (name: string): string => pipe(name, String.replace(/ /g, "_"));

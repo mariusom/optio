@@ -24,6 +24,7 @@ import { hrefFor } from "../../routes";
 import { hasChanges, isTemplateValid } from "./editor";
 import { answerTypeName, type Editor, type EditorModel } from "./editorTypes";
 import { questionForm } from "./questionEditor";
+import { questionSummaryLine } from "./naming";
 import { reorderButtons } from "./reorderButtons";
 
 const backLink = { href: hrefFor({ _tag: "TemplatesTab" }), label: "Templates" };
@@ -180,7 +181,10 @@ const questionsList = (editor: Editor, h: H<Message>) =>
       footer:
         editor.fields.length === 0
           ? "Add a question for each thing you note down, such as activity, location or notes."
-          : `${editor.fields.length} question${editor.fields.length === 1 ? "" : "s"}`,
+          : questionSummaryLine(
+              editor.fields.length,
+              Array.filter(editor.fields, (field) => field.isRequired).length,
+            ),
     },
     [
       ...Array.map(editor.fields, (field, index) =>
