@@ -260,7 +260,7 @@ Audit a production build, not the dev server. With `pnpm build` complete and
 `pnpm preview --port 60002` running, use:
 
 ```sh
-pnpm dlx lighthouse@13.8.0 http://localhost:60002/optio/ --output=html --output-path=/tmp/optio-lighthouse.html
+pnpm dlx lighthouse@13.9.1 http://localhost:60002/optio/ --output=html --output-path=/tmp/optio-lighthouse.html
 ```
 
 Set `CHROME_PATH` if Chrome is not discovered automatically.
@@ -318,7 +318,7 @@ failure for the document's lifetime. `OPTIO_URL` overrides the preview URL.
   `isComposing` too early. `web/features/templates/reportBody.ts` is the
   earlier standalone-component spike of the template report; the app renders
   the report from the root Model, and only its test mounts the spike.
-- `@tanstack/table-core` 9.3.1 (MIT) derives the sorted and filtered rows of
+- `@tanstack/table-core` 9.3.7 (MIT) derives the sorted and filtered rows of
   the History and Templates grids. v9 needs `coreReactivityFeature:
   storeReactivityBindings()` in its feature registry; only the sorting,
   column-filter and global-filter features are registered.
@@ -334,9 +334,9 @@ failure for the document's lifetime. `OPTIO_URL` overrides the preview URL.
   pretty printing and tolerant stored-option decoding. Verify runtime, browser
   and persistence tests before changing the cohort; companion packages must not
   advance independently.
-- Vite+ 1.10.0 bundles Vitest 5.1.2 and Oxlint 1.97.0. The workspace catalog
+- Vite+ 1.11.1 bundles Vitest 5.1.2 and Oxlint 1.98.0. The workspace catalog
   aligns the browser provider and runner with that bundled Vitest. Take the
-  `vite` override (`@voidzero-dev/vite-plus-core@8.4.2000`) from the `vite`
+  `vite` override (`@voidzero-dev/vite-plus-core@8.4.4001`) from the `vite`
   dependency of `vite-plus`. Its bundled-dev HMR runtime resolves through the
   core package's own export, so no standalone `rolldown` is needed.
   Keep `@types/node` aligned with `.node-version` for Vite config and tests.
@@ -349,16 +349,16 @@ failure for the document's lifetime. `OPTIO_URL` overrides the preview URL.
 - `@opentelemetry/api` is a dev dependency, included in `optimizeDeps`, because
   Vitest's browser runner imports this optional peer from the optimized graph.
   It stays out of the shared vendor group to avoid a circular import.
-- `@effect/tsgo` 0.76.2 supports Vite+ 1.10.0's Oxlint 1.97.0 and
-  `tsrs@7.1.0-rc.2` (see [Effect diagnostics](#effect-diagnostics)). Override
-  Vite+'s unsupported rc.1 until both tools agree on a release. Keep
-  the direct TSRS pin aligned with Vite+ and check the Effect support matrix
-  before updating either. Do not infer compatibility from npm's `latest` tag.
-- pnpm 12.29.0 is pinned. Use it for the two-document lockfile and verify a
+- `@effect/tsgo` 0.79.0 supports Vite+ 1.11.1's Oxlint 1.98.0 and
+  `tsrs@7.1.0` (see [Effect diagnostics](#effect-diagnostics)). Vite+ still
+  pins 7.1.0-rc.5, so override it to the stable release until it does the same.
+  Keep the direct TSRS pin equal to that override and check the Effect support
+  matrix before updating either. Do not infer compatibility from npm's `latest` tag.
+- pnpm 12.30.1 is pinned. Use it for the two-document lockfile and verify a
   frozen install. External scanners must read the app graph, not only the
   package-manager document.
 - Workbox Build 7.4.1 uses `globSync` with `cwd`, `follow` and `ignore`.
-  Only this release overrides glob 11 to 15.0.3 to fix glob and minimatch
+  Only this release overrides glob 11 to 15.0.10 to fix glob and minimatch
   advisories. Recheck the precache file list and offline E2E journey on updates.
 - Dependabot proposes grouped lockfile and GitHub Actions updates, waiting a
   day after each release to match pnpm's release-age guard. Exact manifest pins
