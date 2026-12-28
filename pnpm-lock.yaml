@@ -229,7 +229,7 @@ importers:
         version: 4.2.1
       lucide:
         specifier: ^1.95.0
-        version: 1.95.0
+        version: 1.96.0
       tw-animate-css:
         specifier: ^1.5.0
         version: 1.5.0
@@ -2424,8 +2424,8 @@ packages:
   lru-cache@5.1.1:
     resolution: {integrity: sha512-KpNARQA3Iwv+jTA0utUVVbrh+Jlrr1Fv0e56GGzAFOXN7dk/FviaDW8LHmK52DlcH4WP2n6gI8vN1aesBFgo9w==}
 
-  lucide@1.95.0:
-    resolution: {integrity: sha512-8vln9Il6HStAjIqZFLMYrnFtMxL3U9QLh4jPqIIYbSVtohFyLnK8vN/x0JiTkWHzvyF4UkDVG5DZMt3zb/omAQ==}
+  lucide@1.96.0:
+    resolution: {integrity: sha512-ghqF7plsmPz9v5I7i6bk26/y+wuv79yc6k0/0ZVj8rk+GcKYEvRbmXFHKzg9323yULu1BUudS5wBtZVJJ5yfQQ==}
 
   lz-string@1.5.0:
     resolution: {integrity: sha512-h5bgJWpxJNswbU7qCrV0tIKQCaS3blPDrqKWx+QxzuzL1zGUzij9XCWLrSLsJPu5t+eWA/ycetzYAO5IOMcWAQ==}
@@ -4962,7 +4962,7 @@ snapshots:
     dependencies:
       yallist: 3.1.1
 
-  lucide@1.95.0: {}
+  lucide@1.96.0: {}
 
   lz-string@1.5.0: {}
 
